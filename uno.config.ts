@@ -56,7 +56,7 @@ export default defineConfig({
       'text-body': 'text-28rpx font-400 text-gray-700',
       'text-caption': 'text-24rpx font-400 text-gray-500',
       'input-field': 'w-full bg-gray-50 border border-gray-200 rounded-12rpx px-24rpx py-16rpx text-28rpx text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary',
-      'stat-value': 'text-40rpx font-700 font-tabular-nums',
+      'stat-value': 'text-40rpx font-700',
       'badge-done': 'bg-[#CCFBF1] text-[#0F766E] text-22rpx px-sm py-4rpx rounded-8rpx font-500',
       'badge-doing': 'bg-[#DBEAFE] text-[#1D4ED8] text-22rpx px-sm py-4rpx rounded-8rpx font-500',
       'badge-pending': 'bg-[#FEF3C7] text-[#92400E] text-22rpx px-sm py-4rpx rounded-8rpx font-500',
