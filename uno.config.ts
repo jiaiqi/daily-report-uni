@@ -1,9 +1,6 @@
 import type { Preset } from 'unocss'
 import { FileSystemIconLoader } from '@iconify/utils/lib/loader/node-loaders'
-
-// https://www.npmjs.com/package/@uni-helper/unocss-preset-uni
 import { presetUni } from '@uni-helper/unocss-preset-uni'
-// @see https://unocss.dev/presets/legacy-compat
 import { presetLegacyCompat } from '@unocss/preset-legacy-compat'
 import {
   defineConfig,
@@ -25,60 +22,89 @@ export default defineConfig({
         'vertical-align': 'middle',
       },
       collections: {
-        // 注册本地 SVG 图标集合, 从本地文件系统加载图标
-        // 在 './src/static/my-icons' 目录下的所有 svg 文件将被注册为图标，
-        // my-icons 是图标集合名称，使用 `i-my-icons-图标名` 调用
         'my-icons': FileSystemIconLoader(
           './src/static/my-icons',
-          // 可选的，你可以提供一个 transform 回调来更改每个图标
           (svg) => {
             let svgStr = svg
-
-            // 如果 SVG 文件未定义 `fill` 属性，则默认填充 `currentColor`, 这样图标颜色会继承文本颜色，方便在不同场景下适配
             svgStr = svgStr.includes('fill="')
               ? svgStr
               : svgStr.replace(/^<svg /, '<svg fill="currentColor" ')
-
-            // 如果 svg 有 width, 和 height 属性，将这些属性改为 1em，否则无法显示图标
             svgStr = svgStr
               .replace(/(<svg.*?width=)"(.*?)"/, '$1"1em"')
               .replace(/(<svg.*?height=)"(.*?)"/, '$1"1em"')
-
             return svgStr
           },
         ),
       },
     }),
-    // TODO: check 是否会有别的影响
-    // 处理低端安卓机的样式问题
-    // 将颜色函数 (rgb()和hsl()) 从空格分隔转换为逗号分隔，更好的兼容性app端，example：
-    // `rgb(255 0 0)` -> `rgb(255, 0, 0)`
-    // `rgba(255 0 0 / 0.5)` -> `rgba(255, 0, 0, 0.5)`
     presetLegacyCompat({
       commaStyleColorFunction: true,
-      legacyColorSpace: true, // by QQ4群-量子蔷薇
-      // @菲鸽 unocss 配置中，建议在 presetLegacyCompat 中添加 legacyColorSpace: true，以去除生成的颜色样式中的 in oklch 关键字，现在发现有些渐变色生成不符合预期
+      legacyColorSpace: true,
     }) as Preset,
   ],
   transformers: [
-    // 启用指令功能：主要用于支持 @apply、@screen 和 theme() 等 CSS 指令
     transformerDirectives(),
-    // 启用 () 分组功能
-    // 支持css class组合，eg: `<div class="hover:(bg-gray-400 font-medium) font-(light mono)">测试 unocss</div>`
     transformerVariantGroup(),
   ],
   shortcuts: [
     {
-      center: 'flex justify-center items-center',
+      'flex-center': 'flex justify-center items-center',
+      'card': 'bg-white rounded-16rpx shadow-sm border border-gray-100',
+      'btn-primary': 'bg-primary text-white rounded-12rpx px-32rpx py-16rpx font-500 text-28rpx active:opacity-80 transition-opacity',
+      'btn-ghost': 'bg-transparent text-primary border border-primary rounded-12rpx px-32rpx py-16rpx font-500 text-28rpx active:bg-primary/5',
+      'text-title': 'text-36rpx font-600 text-gray-900',
+      'text-body': 'text-28rpx font-400 text-gray-700',
+      'text-caption': 'text-24rpx font-400 text-gray-500',
+      'input-field': 'w-full bg-gray-50 border border-gray-200 rounded-12rpx px-24rpx py-16rpx text-28rpx text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary',
+      'stat-value': 'text-40rpx font-700 font-tabular-nums',
+      'badge-done': 'bg-[#CCFBF1] text-[#0F766E] text-22rpx px-sm py-4rpx rounded-8rpx font-500',
+      'badge-doing': 'bg-[#DBEAFE] text-[#1D4ED8] text-22rpx px-sm py-4rpx rounded-8rpx font-500',
+      'badge-pending': 'bg-[#FEF3C7] text-[#92400E] text-22rpx px-sm py-4rpx rounded-8rpx font-500',
+      'pill': 'px-32rpx py-8rpx rounded-full text-26rpx font-500 transition-all duration-200',
+      'pill-active': 'bg-primary text-white',
+      'pill-inactive': 'bg-gray-100 text-gray-600',
+      'section-title': 'text-32rpx font-600 text-gray-900 mb-md',
     },
   ],
-  // 动态图标需要在这里配置，或者写在vue页面中注释掉
   safelist: [
-    'i-carbon-code',
     'i-carbon-home',
+    'i-carbon-edit',
+    'i-carbon-list-boxes',
+    'i-carbon-chart-line',
+    'i-carbon-add',
+    'i-carbon-login',
+    'i-carbon-user-avatar',
+    'i-carbon-password',
+    'i-carbon-calendar',
+    'i-carbon-time',
+    'i-carbon-hourglass',
+    'i-carbon-checkmark',
+    'i-carbon-close',
+    'i-carbon-search',
+    'i-carbon-information',
+    'i-carbon-warning',
+    'i-carbon-arrow-left',
+    'i-carbon-chevron-down',
+    'i-carbon-chevron-right',
+    'i-carbon-filter',
+    'i-carbon-renew',
+    'i-carbon-star',
+    'i-carbon-star-filled',
+    'i-carbon-document-blank',
+    'i-carbon-trash-can',
+    'i-carbon-logout',
+    'i-carbon-settings-adjust',
+    'i-carbon-circle-dash',
+    'i-carbon-error-outline',
+    'i-carbon-folder',
+    'i-carbon-tag',
+    'i-carbon-text-font',
+    'i-carbon-text-align-left',
+    'i-carbon-arrow-right',
+    'i-carbon-menu',
+    'i-carbon-code',
     'i-carbon-user',
     'i-carbon-ibm-watson-language-translator',
-    'i-carbon-menu',
   ],
   rules: [
     [
@@ -93,35 +119,26 @@ export default defineConfig({
   ],
   theme: {
     colors: {
-      /** 主题色，用法如: text-primary */
-      primary: 'var(--wot-color-theme,#0957DE)',
+      primary: '#2563EB',
+      'primary-light': '#DBEAFE',
+      'primary-dark': '#1D4ED8',
+      success: '#0D9488',
+      warning: '#D97706',
+      danger: '#DC2626',
+      'gray-50': '#F8FAFC',
+      'gray-100': '#F1F5F9',
+      'gray-200': '#E2E8F0',
+      'gray-300': '#CBD5E1',
+      'gray-400': '#94A3B8',
+      'gray-500': '#64748B',
+      'gray-600': '#475569',
+      'gray-700': '#334155',
+      'gray-800': '#1E293B',
+      'gray-900': '#0F172A',
     },
     fontSize: {
-      /** 提供更小号的字体，用法如：text-2xs */
       '2xs': ['20rpx', '28rpx'],
       '3xs': ['18rpx', '26rpx'],
     },
   },
-  // windows 系统会报错：[plugin:unocss:transformers:pre] Cannot overwrite a zero-length range - use append Left or prependRight instead.
-  // 去掉下面的就正常了
-  // content: {
-  //   /**
-  //    * 解决小程序报错 `./app.wxss(78:2814): unexpected unexpected at pos 5198`
-  //    * 为什么同时使用include和exclude？虽然看起来多余，但同时配置两者是一种常见的 `防御性编程` 做法。
-  //      1. 结构变化保障 : 如果未来项目结构发生变化，某些排除目录可能被移动到包含路径下，exclude配置可以确保它们仍被排除
-  //      2. 明确性 : 明确列出要排除的目录使配置意图更加清晰
-  //      3. 性能优化 : 避免处理不必要的文件，提高构建性能
-  //      4. 防止冲突 : 排除第三方库和构建输出目录，避免潜在的CSS冲突
-  //    */
-  //   pipeline: {
-  //     exclude: [
-  //       'node_modules/**/*',
-  //       'public/**/*',
-  //       'dist/**/*',
-  //     ],
-  //     include: [
-  //       './src/**/*',
-  //     ],
-  //   },
-  // },
 })

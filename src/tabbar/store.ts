@@ -1,7 +1,5 @@
 import type { CustomTabBarItem, CustomTabBarItemBadge } from './types'
 import { computed, reactive } from 'vue'
-import { useUserStore } from '@/store/user'
-
 import { tabbarList as _tabbarList, selectedTabbarStrategy, TABBAR_STRATEGY_MAP } from './config'
 
 /** tabbarList 里面的 path 从 pages.config.ts 得到 */
@@ -10,17 +8,8 @@ const baseTabbarList = reactive<CustomTabBarItem[]>(_tabbarList.map(item => ({
   pagePath: item.pagePath.startsWith('/') ? item.pagePath : `/${item.pagePath}`, // 统一成 '/' 开头的路径
 })))
 
-const userRoles = computed(() => {
-  const userStore = useUserStore()
-  const userInfo = userStore.userInfo.value
-  if (Array.isArray(userInfo?.roles) && userInfo.roles.length > 0) {
-    return userInfo.roles
-  }
-  if (userInfo?.role) {
-    return [userInfo.role]
-  }
-  return []
-})
+// No role-based filtering - all tabs are visible to all users
+const userRoles = computed(() => [])
 
 const tabbarList = computed(() => {
   const roles = userRoles.value

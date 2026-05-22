@@ -1,0 +1,100 @@
+import type { TaskRecord, DailyQueryParams, DailyQueryResponse, LoginResponse, OperateResponse } from './types'
+
+const BASE = 'https://api.100xsys.cn'
+
+function request<T>(url: string, data?: any, method: 'GET' | 'POST' = 'POST'): Promise<T> {
+  return new Promise((resolve, reject) => {
+    uni.request({
+      url: url.startsWith('http') ? url : `${BASE}${url}`,
+      method,
+      data,
+      header: { 'content-type': 'application/json' },
+      timeout: 30000,
+      success: (res: any) => {
+        const result = res.data
+        // Check for login expiry
+        if (result.resultCode === '0011') {
+          uni.showToast({ title: '登录已过期，请重新登录', icon: 'none' })
+          reject(new Error('LOGIN_EXPIRED'))
+          return
+        }
+        resolve(result as T)
+      },
+      fail: (err: any) => {
+        reject(new Error(err.errMsg || 'Network error'))
+      },
+    })
+  })
+}
+
+export async function login(username: string, password: string): Promise<LoginResponse> {
+  const body = [{
+    serviceName: 'srvuser_login',
+    data: [{ user_no: username, pwd: password }],
+  }]
+  const res: any = await request('/sso/operate/srvuser_login', body)
+  if (res.response && res.response[0]) {
+    const data = res.response[0].response
+    return {
+      ticket: data.ticket,
+      userInfo: data.login_user_info || data.userInfo,
+      otherTenants: data.otherTenantInfos || data.otherTenants,
+    }
+  }
+  throw new Error('Login failed: invalid response')
+}
+
+export async function queryDailyList(params: DailyQueryParams): Promise<DailyQueryResponse> {
+  const { dateCondition, executor, executorName, pageNo = 1, pageSize = 30 } = params
+  const condition: any[] = []
+  if (dateCondition) {
+    condition.push({ colName: 'execute_date', ruleType: 'in', value: dateCondition })
+  }
+  if (executorName) {
+    condition.push({ colName: 'rf_executor_real_name', ruleType: 'eq', value: executorName })
+  }
+  else if (executor) {
+    condition.push({ colName: 'executor', ruleType: 'eq', value: executor })
+  }
+  const body = {
+    serviceName: 'srvoa_project_task_plan_select',
+    colNames: ['*'],
+    condition,
+    page: { rownumber: pageSize, pageNo },
+    use_type: 'list',
+    order: [{ colName: 'execute_date', orderType: 'desc' }],
+  }
+  const res: any = await request('/oa/select/srvoa_project_task_plan_select', body)
+  return {
+    list: res.data || [],
+    total: res.page?.total || 0,
+  }
+}
+
+export async function addDaily(taskData: Partial<TaskRecord>): Promise<void> {
+  const body = [{
+    serviceName: 'srvoa_project_task_plan_add',
+    data: [taskData],
+  }]
+  const res: any = await request('/oa/operate/srvoa_project_task_plan_add', body)
+  if (res.state === 'FAILURE') {
+    throw new Error('Add failed')
+  }
+}
+
+export async function updateDaily(id: number, updateData: Partial<TaskRecord>): Promise<void> {
+  const body = [{
+    serviceName: 'srvoa_project_task_plan_update',
+    data: [updateData],
+    condition: [{ colName: 'id', ruleType: 'eq', value: id }],
+  }]
+  const res: any = await request('/oa/operate/srvoa_project_task_plan_update', body)
+  if (res.state === 'FAILURE') {
+    throw new Error('Update failed')
+  }
+}
+
+export async function queryStatsData(dateCondition: string, executorName: string): Promise<TaskRecord[]> {
+  const res = await queryDailyList({ dateCondition, executorName, pageNo: 1, pageSize: 500 })
+  return res.list
+}

@@ -1,0 +1,1 @@
+<template><view class="p-xl"><text class="text-36rpx font-600">统计分析</text></view></template>

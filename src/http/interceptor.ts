@@ -1,20 +1,14 @@
 import type { CustomRequestOptions } from '@/http/types'
-import { useTokenStore } from '@/store'
-import { getEnvBaseUrl } from '@/utils'
+import { useAuthStore } from '@/store/auth'
 import { stringifyQuery } from './tools/queryString'
 
-// 请求基准地址
-const baseUrl = getEnvBaseUrl()
+// 百想OA API 基准地址
+const baseUrl = 'https://api.100xsys.cn'
 
 // 拦截器配置
 const httpInterceptor = {
   // 拦截前触发
   invoke(options: CustomRequestOptions) {
-    // 如果您使用了alova，则请把下面的代码放开注释
-    // alova 执行流程：alova beforeRequest --> 本拦截器 --> alova responded
-    // return options
-
-    // 非 alova 请求，正常执行
     // 接口请求支持通过 query 参数配置 queryString
     if (options.query) {
       const queryStr = stringifyQuery(options.query)
@@ -27,33 +21,20 @@ const httpInterceptor = {
     }
     // 非 http 开头需拼接地址
     if (!options.url.startsWith('http')) {
-      // #ifdef H5
-      if (JSON.parse(import.meta.env.VITE_APP_PROXY_ENABLE)) {
-        // 自动拼接代理前缀
-        options.url = import.meta.env.VITE_APP_PROXY_PREFIX + options.url
-      }
-      else {
-        options.url = baseUrl + options.url
-      }
-      // #endif
-      // 非H5正常拼接
-      // #ifndef H5
       options.url = baseUrl + options.url
-      // #endif
-      // TIPS: 如果需要对接多个后端服务，也可以在这里处理，拼接成所需要的地址
     }
     // 1. 请求超时
-    options.timeout = 60000 // 60s
-    // 2. （可选）添加小程序端请求头标识
+    options.timeout = 30000 // 30s
+    // 2. 添加请求头
     options.header = {
       ...options.header,
+      'content-type': 'application/json',
     }
-    // 3. 添加 token 请求头标识
-    const tokenStore = useTokenStore()
-    const token = tokenStore.updateNowTime().validToken
-
-    if (token) {
-      options.header.Authorization = `Bearer ${token}`
+    // 3. 添加 bx_auth_ticket 请求头标识
+    const authStore = useAuthStore()
+    const ticket = authStore.getTicket()
+    if (ticket) {
+      options.header['bx_auth_ticket'] = ticket
     }
     return options
   },
