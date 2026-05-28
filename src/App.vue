@@ -4,6 +4,7 @@ import { onMounted, onUnmounted } from 'vue'
 import { navigateToInterceptor } from '@/router/interceptor'
 import { tabbarStore } from '@/tabbar/store'
 import { useAuthStore } from '@/store/auth'
+import LoginDialog from '@/components/login-dialog/login-dialog.vue'
 
 const authStore = useAuthStore()
 
