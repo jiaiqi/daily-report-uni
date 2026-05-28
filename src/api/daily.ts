@@ -2,18 +2,35 @@ import type { TaskRecord, DailyQueryParams, DailyQueryResponse, LoginResponse, O
 
 const BASE = 'https://api.100xsys.cn'
 
+function getTicket(): string {
+  try {
+    return uni.getStorageSync('bx_auth_ticket_session') || uni.getStorageSync('bx_auth_ticket') || ''
+  } catch { return '' }
+}
+
 function request<T>(url: string, data?: any, method: 'GET' | 'POST' = 'POST'): Promise<T> {
   return new Promise((resolve, reject) => {
+    const ticket = getTicket()
+    const headers: Record<string, string> = {
+      'content-type': 'application/json',
+    }
+    if (ticket) {
+      headers['bx_auth_ticket'] = ticket
+    }
     uni.request({
       url: url.startsWith('http') ? url : `${BASE}${url}`,
       method,
       data,
-      header: { 'content-type': 'application/json' },
+      header: headers,
       timeout: 30000,
       success: (res: any) => {
         const result = res.data
-        // Check for login expiry
         if (result.resultCode === '0011') {
+          uni.showToast({ title: '登录已过期，请重新登录', icon: 'none' })
+          reject(new Error('LOGIN_EXPIRED'))
+          return
+        }
+        if (result.state === 'FAILURE' && result.resultCode === '0011') {
           uni.showToast({ title: '登录已过期，请重新登录', icon: 'none' })
           reject(new Error('LOGIN_EXPIRED'))
           return
@@ -30,18 +47,31 @@ function request<T>(url: string, data?: any, method: 'GET' | 'POST' = 'POST'): P
 export async function login(username: string, password: string): Promise<LoginResponse> {
   const body = [{
     serviceName: 'srvuser_login',
-    data: [{ user_no: username, pwd: password }],
+    data: [{ user_no: username, pwd: password, terminal_type: 'PC' }],
   }]
   const res: any = await request('/sso/operate/srvuser_login', body)
-  if (res.response && res.response[0]) {
-    const data = res.response[0].response
+  if (res.state === 'SUCCESS' && res.response && res.response[0]) {
+    const respData = res.response[0].response
     return {
-      ticket: data.ticket,
-      userInfo: data.login_user_info || data.userInfo,
-      otherTenants: data.otherTenantInfos || data.otherTenants,
+      ticket: respData.bx_auth_ticket || respData.ticket,
+      userInfo: respData.login_user_info || respData.userInfo,
+      otherTenants: respData.otherTenantInfos || respData.otherTenants,
     }
   }
-  throw new Error('Login failed: invalid response')
+  // Check for 'CHOOSE' code
+  if (res.response && res.response[0] && res.response[0].code === 'CHOOSE') {
+    const choices = res.response[0].response?.data || []
+    return {
+      ticket: '',
+      userInfo: {},
+      otherTenants: choices.map((item: any) => ({
+        tenant_name: item.application_name || item.tenant_name,
+        tenant_id: item.application || item.tenant_id,
+      })),
+    }
+  }
+  const msg = res.response?.[0]?.message || res.message || 'Login failed'
+  throw new Error(msg)
 }
 
 export async function queryDailyList(params: DailyQueryParams): Promise<DailyQueryResponse> {
