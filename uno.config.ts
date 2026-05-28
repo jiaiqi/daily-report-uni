@@ -63,7 +63,7 @@ export default defineConfig({
       'pill': 'px-32rpx py-8rpx rounded-full text-26rpx font-500 transition-all duration-200',
       'pill-active': 'bg-primary text-white',
       'pill-inactive': 'bg-gray-100 text-gray-600',
-      'section-title': 'text-32rpx font-600 text-gray-900 mb-md',
+      'section-title': 'text-32rpx font-600 text-gray-900 mb-24rpx',
     },
   ],
   safelist: [
