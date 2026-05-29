@@ -84,9 +84,7 @@ async function selectTenant(tenant: TenantInfo) {
   errorMsg.value = ''
   try {
     const res = await switchTenant(tenant)
-    // Update store state
     authStore.saveAuthInfo(res, rememberMe.value)
-    // Close dialog first, then reload
     emit('success')
     emit('update:visible', false)
     loading.value = false
@@ -104,100 +102,124 @@ function skipTenantSelect() {
 </script>
 
 <template>
-  <view v-if="visible" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;" @tap="close">
-    <view style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5);" />
+  <view
+    v-if="visible"
+    class="fixed inset-0 z-9999 flex-center"
+    @tap="close"
+  >
+    <!-- backdrop -->
+    <view class="absolute inset-0 bg-black/50" />
 
     <!-- Login form -->
-    <view v-if="!isTenantSelectMode" style="position: relative; width: 90%; max-width: 630rpx; background: #fff; border-radius: 32rpx; padding: 48rpx; z-index: 10;" @tap.stop>
-      <view style="position: absolute; top: 24rpx; right: 24rpx; width: 60rpx; height: 60rpx; display: flex; align-items: center; justify-content: center;" @tap="close">
+    <view
+      v-if="!isTenantSelectMode"
+      class="relative w-90% max-w-630rpx bg-white rounded-32rpx p-48rpx z-10"
+      @tap.stop
+    >
+      <!-- close button -->
+      <view
+        class="absolute top-24rpx right-24rpx w-60rpx h-60rpx flex-center"
+        @tap="close"
+      >
         <view class="i-carbon-close text-36rpx text-gray-400" />
       </view>
 
-      <view style="display: flex; align-items: center; gap: 12rpx; margin-bottom: 40rpx;">
+      <!-- header -->
+      <view class="flex items-center gap-12rpx mb-40rpx">
         <view class="i-carbon-login text-40rpx text-primary" />
-        <text style="font-size: 36rpx; font-weight: 600; color: #0F172A;">登录</text>
+        <text class="text-36rpx font-600 text-gray-900">登录</text>
       </view>
 
-      <view style="display: flex; flex-direction: column; gap: 24rpx;">
-        <view>
-          <view class="input-field" style="display: flex; align-items: center;">
-            <view class="i-carbon-user-avatar text-32rpx text-gray-400" style="margin-right: 12rpx;" />
-            <input
-              v-model="username"
-              style="flex: 1; height: 80rpx; font-size: 28rpx;"
-              placeholder="用户名"
-            />
-          </view>
-        </view>
-        <view>
-          <view class="input-field" style="display: flex; align-items: center;">
-            <view class="i-carbon-password text-32rpx text-gray-400" style="margin-right: 12rpx;" />
-            <input
-              v-model="password"
-              style="flex: 1; height: 80rpx; font-size: 28rpx;"
-              type="text"
-              password
-              placeholder="密码"
-              @confirm="handleLogin"
-            />
-          </view>
+      <!-- form fields -->
+      <view class="flex flex-col gap-24rpx">
+        <!-- username -->
+        <view class="input-field flex items-center">
+          <view class="i-carbon-user-avatar text-32rpx text-gray-400 mr-12rpx" />
+          <input
+            v-model="username"
+            class="flex-1 h-80rpx text-28rpx"
+            placeholder="用户名"
+          />
         </view>
 
-        <view v-if="errorMsg" style="display: flex; align-items: center; gap: 8rpx; color: #DC2626; font-size: 24rpx;">
+        <!-- password -->
+        <view class="input-field flex items-center">
+          <view class="i-carbon-password text-32rpx text-gray-400 mr-12rpx" />
+          <input
+            v-model="password"
+            class="flex-1 h-80rpx text-28rpx"
+            type="text"
+            password
+            placeholder="密码"
+            @confirm="handleLogin"
+          />
+        </view>
+
+        <!-- error -->
+        <view v-if="errorMsg" class="flex items-center gap-8rpx text-danger text-24rpx">
           <view class="i-carbon-warning text-28rpx" />
           <text>{{ errorMsg }}</text>
         </view>
 
-        <view style="display: flex; align-items: center; gap: 12rpx;" @tap="rememberMe = !rememberMe">
+        <!-- remember me -->
+        <view class="flex items-center gap-12rpx" @tap="rememberMe = !rememberMe">
           <view :class="rememberMe ? 'i-carbon-checkbox-checked text-36rpx text-primary' : 'i-carbon-checkbox text-36rpx text-gray-400'" />
-          <text style="font-size: 26rpx; color: #64748B;">记住账号</text>
+          <text class="text-26rpx text-gray-500">记住账号</text>
         </view>
 
+        <!-- submit -->
         <button
-          class="btn-primary"
-          style="width: 100%; height: 88rpx; display: flex; align-items: center; justify-content: center; color: #fff; margin-top: 16rpx;"
+          class="btn-primary w-full h-88rpx flex-center text-white mt-16rpx"
           :disabled="loading"
           @tap="handleLogin"
         >
-          <view v-if="loading" class="i-carbon-circle-dash animate-spin text-32rpx" style="margin-right: 12rpx;" />
+          <view v-if="loading" class="i-carbon-circle-dash animate-spin text-32rpx mr-12rpx" />
           <text>{{ loading ? '登录中...' : '登录' }}</text>
         </button>
       </view>
     </view>
 
     <!-- Tenant selector -->
-    <view v-else style="position: relative; width: 90%; max-width: 630rpx; max-height: 80vh; background: #fff; border-radius: 32rpx; padding: 48rpx; z-index: 10; display: flex; flex-direction: column;" @tap.stop>
-      <view style="display: flex; align-items: center; gap: 12rpx; margin-bottom: 12rpx;">
+    <view
+      v-else
+      class="relative w-90% max-w-630rpx max-h-80vh bg-white rounded-32rpx p-48rpx z-10 flex flex-col"
+      @tap.stop
+    >
+      <!-- header -->
+      <view class="flex items-center gap-12rpx mb-12rpx">
         <view class="i-carbon-office-building text-40rpx text-primary" />
-        <text style="font-size: 36rpx; font-weight: 600; color: #0F172A;">选择租户</text>
+        <text class="text-36rpx font-600 text-gray-900">选择租户</text>
       </view>
-      <text style="font-size: 26rpx; color: #64748B; margin-bottom: 32rpx;">您拥有多个租户权限，请选择要进入的租户</text>
+      <text class="text-26rpx text-gray-500 mb-32rpx">您拥有多个租户权限，请选择要进入的租户</text>
 
-      <view style="display: flex; flex-direction: column; gap: 16rpx; overflow-y: auto; flex: 1;">
+      <!-- tenant list -->
+      <view class="flex flex-col gap-16rpx overflow-y-auto flex-1">
         <view
           v-for="tenant in tenantList"
           :key="tenant.tenant_no || tenant.tenant_id"
-          style="display: flex; align-items: center; gap: 16rpx; padding: 24rpx; border-radius: 16rpx; border: 1px solid #E2E8F0; background: #F8FAFC;"
+          class="flex items-center gap-16rpx p-24rpx rounded-16rpx border border-gray-200 bg-gray-50 active:bg-gray-100 transition-colors"
           @tap="selectTenant(tenant)"
         >
-          <view style="width: 72rpx; height: 72rpx; border-radius: 16rpx; background: #2563EB; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <view class="w-72rpx h-72rpx rounded-16rpx bg-primary flex-center flex-shrink-0">
             <view class="i-carbon-office-building text-36rpx text-white" />
           </view>
-          <view style="flex: 1; min-width: 0;">
-            <text style="font-size: 30rpx; font-weight: 500; color: #0F172A; display: block;">{{ tenant.tenant_name || '未命名租户' }}</text>
-            <text style="font-size: 24rpx; color: #64748B; display: block; margin-top: 4rpx;">{{ tenant.application_name || tenant.application || '默认应用' }}</text>
+          <view class="flex-1 min-w-0">
+            <text class="text-30rpx font-500 text-gray-900 block">{{ tenant.tenant_name || '未命名租户' }}</text>
+            <text class="text-24rpx text-gray-500 block mt-4rpx">{{ tenant.application_name || tenant.application || '默认应用' }}</text>
           </view>
           <view class="i-carbon-chevron-right text-28rpx text-gray-400" />
         </view>
       </view>
 
-      <view v-if="errorMsg" style="display: flex; align-items: center; gap: 8rpx; color: #DC2626; font-size: 24rpx; margin-top: 16rpx;">
+      <!-- error -->
+      <view v-if="errorMsg" class="flex items-center gap-8rpx text-danger text-24rpx mt-16rpx">
         <view class="i-carbon-warning text-28rpx" />
         <text>{{ errorMsg }}</text>
       </view>
 
+      <!-- skip -->
       <view
-        style="margin-top: 24rpx; padding: 16rpx; text-align: center; border-radius: 12rpx; border: 1px solid #E2E8F0; font-size: 26rpx; color: #64748B;"
+        class="mt-24rpx py-16rpx text-center rounded-12rpx border border-gray-200 text-26rpx text-gray-500 active:bg-gray-50 transition-colors"
         @tap="skipTenantSelect"
       >
         暂不选择，直接进入
