@@ -121,12 +121,20 @@ async function handleSubmit() {
   submitting.value = true
   try {
     const data: any = { ...form.value }
-    // Convert newlines to HTML
+    // Convert newlines to HTML (escape HTML entities first to prevent XSS)
+    function escapeHtml(str: string): string {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;')
+    }
     if (data.task_desc && !data.task_desc.startsWith('<')) {
-      data.task_desc = `<p>${data.task_desc.replace(/\n/g, '</p><p>')}</p>`
+      data.task_desc = `<p>${escapeHtml(data.task_desc).replace(/\n/g, '</p><p>')}</p>`
     }
     if (data.finish_desc && !data.finish_desc.startsWith('<')) {
-      data.finish_desc = `<p>${data.finish_desc.replace(/\n/g, '</p><p>')}</p>`
+      data.finish_desc = `<p>${escapeHtml(data.finish_desc).replace(/\n/g, '</p><p>')}</p>`
     }
     if (data.task_state === '完成') {
       data.task_result = '完成'
