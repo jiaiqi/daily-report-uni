@@ -8,10 +8,8 @@ import { useAuthStore } from '@/store/auth'
 const authStore = useAuthStore()
 
 onLaunch((options) => {
-  console.log('App.vue onLaunch', options)
 })
 onShow((options) => {
-  console.log('App.vue onShow', options)
   if (options?.path) {
     navigateToInterceptor.invoke({ url: `/${options.path}`, query: options.query })
   }
@@ -21,7 +19,6 @@ onShow((options) => {
   tabbarStore.syncCurIdxByCurrentPageAsync()
 })
 onHide(() => {
-  console.log('App Hide')
 })
 
 // #ifdef H5
