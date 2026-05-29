@@ -33,6 +33,10 @@ export default defineManifestConfig({
     router: {
       base: VITE_APP_PUBLIC_BASE,
     },
+    // 宽屏适配：rpx 最大按 960px 宽度计算，防止 PC 端元素过大
+    devServer: {
+      port: Number(VITE_APP_PORT) || 9000,
+    },
   },
   /* 5+App特有相关 */
   'app-plus': {

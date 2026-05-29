@@ -8,6 +8,9 @@ export default defineUniPages({
     navigationBarBackgroundColor: '#ffffff',
     navigationBarTextStyle: 'black',
     backgroundColor: '#FFFFFF',
+    // 宽屏适配：rpx 最大按 960px 宽度计算，PC 端元素不会过大
+    rpxCalcMaxDeviceWidth: 960,
+    rpxCalcIncludeDeviceWidth: false,
   },
   easycom: {
     autoscan: true,
