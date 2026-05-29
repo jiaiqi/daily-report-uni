@@ -180,6 +180,23 @@ onShow(() => {
           @action="handleLogin"
         />
 
+        <!-- loading skeleton -->
+        <view v-else-if="loading" class="flex flex-col gap-md">
+          <view v-for="i in 3" :key="i" class="bg-white rounded-16rpx px-lg py-lg border border-gray-100 shadow-sm animate-pulse">
+            <view class="flex items-center gap-md">
+              <view class="w-20rpx h-20rpx rounded-full bg-gray-200" />
+              <view class="flex-1">
+                <view class="h-30rpx bg-gray-200 rounded w-3/4 mb-8rpx" />
+                <view class="h-24rpx bg-gray-100 rounded w-1/2" />
+              </view>
+            </view>
+            <view class="flex items-center justify-between mt-md pt-md border-t border-gray-50">
+              <view class="h-22rpx bg-gray-100 rounded w-60rpx" />
+              <view class="h-22rpx bg-gray-100 rounded w-100rpx" />
+            </view>
+          </view>
+        </view>
+
         <!-- tasks -->
         <template v-else-if="tasks.length > 0">
           <task-card
