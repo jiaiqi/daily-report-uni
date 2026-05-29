@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { deleteDaily, queryDailyList } from '@/api/daily'
+import { handleError } from '@/utils/errorHandler'
 import { formatDate, getTodayStr } from '@/utils/helpers'
 
 const authStore = useAuthStore()
@@ -33,7 +34,7 @@ async function loadData(pageNo: number = 1) {
     paging.value?.complete(res.list)
   }
   catch (e) {
-    console.error('Load failed:', e)
+    handleError(e, '加载失败')
     paging.value?.complete(false)
   }
 }
@@ -63,9 +64,7 @@ async function handleDelete(task: any) {
           loadData()
         }
         catch (e: any) {
-          if (e.message !== 'LOGIN_EXPIRED') {
-            uni.showToast({ title: e.message || '删除失败', icon: 'none' })
-          }
+          handleError(e, '删除失败')
         }
       }
     },

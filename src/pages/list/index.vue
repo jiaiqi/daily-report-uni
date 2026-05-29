@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { deleteDaily, queryDailyList, updateDaily } from '@/api/daily'
 import { DATE_FILTERS } from '@/utils/constants'
+import { handleError } from '@/utils/errorHandler'
 import { formatDate } from '@/utils/helpers'
 import type { TaskRecord } from '@/api/types'
 
@@ -71,7 +72,7 @@ async function loadData(pageNo: number = 1) {
     paging.value?.complete(res.list)
   }
   catch (e) {
-    console.error('Load list failed:', e)
+    handleError(e, '加载失败')
     paging.value?.complete(false)
   }
 }
@@ -107,9 +108,7 @@ async function handleDelete(task: TaskRecord) {
           paging.value?.refresh()
         }
         catch (e: any) {
-          if (e.message !== 'LOGIN_EXPIRED') {
-            uni.showToast({ title: e.message || '删除失败', icon: 'none' })
-          }
+          handleError(e, '删除失败')
         }
       }
     },
@@ -123,9 +122,7 @@ async function handleStatusChange(task: TaskRecord, newStatus: string) {
     paging.value?.refresh()
   }
   catch (e: any) {
-    if (e.message !== 'LOGIN_EXPIRED') {
-      uni.showToast({ title: e.message || '操作失败', icon: 'none' })
-    }
+    handleError(e, '操作失败')
   }
 }
 

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { deleteDaily, queryDailyById } from '@/api/daily'
+import { handleError } from '@/utils/errorHandler'
 import { formatDate } from '@/utils/helpers'
 import type { TaskRecord } from '@/api/types'
 
@@ -33,7 +34,7 @@ async function loadTask(id: number) {
     task.value = await queryDailyById(id)
   }
   catch (e) {
-    console.error('Load task failed:', e)
+    handleError(e, '加载失败')
   }
   finally {
     loading.value = false
@@ -60,9 +61,7 @@ function handleDelete() {
           setTimeout(() => uni.navigateBack(), 800)
         }
         catch (e: any) {
-          if (e.message !== 'LOGIN_EXPIRED') {
-            uni.showToast({ title: e.message || '删除失败', icon: 'none' })
-          }
+          handleError(e, '删除失败')
         }
       }
     },
