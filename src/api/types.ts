@@ -4,7 +4,6 @@ export interface UserInfo {
   user_no?: string
   username?: string
   otherTenantInfos?: TenantInfo[]
-  [key: string]: any
 }
 
 export interface TaskRecord {
@@ -25,7 +24,6 @@ export interface TaskRecord {
   confirm_user_name?: string
   confirm_userno?: string
   data_status?: string
-  [key: string]: any
 }
 
 export interface DailyQueryParams {

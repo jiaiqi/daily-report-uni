@@ -12,7 +12,6 @@ const currentFilter = ref('本周')
 const searchKeyword = ref('')
 const total = ref(0)
 const pageSize = 30
-const expandedIds = ref<Set<number>>(new Set())
 const paging = ref<any>(null)
 
 const totalWorkload = computed(() =>
@@ -41,14 +40,6 @@ const groupedTasks = computed(() => {
   }
   return Object.values(groups).sort((a, b) => b.date.localeCompare(a.date))
 })
-
-function getWeekday(dateStr: string): string {
-  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-  const parts = dateStr.split('-')
-  if (parts.length !== 3) return ''
-  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
-  return weekdays[date.getDay()]
-}
 
 function isToday(dateStr: string): boolean {
   const now = new Date()
@@ -93,17 +84,6 @@ function changeFilter(value: string) {
   currentFilter.value = value
   tasks.value = []
   paging.value?.refresh()
-}
-
-function toggleExpand(id: number) {
-  const newSet = new Set(expandedIds.value)
-  if (newSet.has(id)) {
-    newSet.delete(id)
-  }
-  else {
-    newSet.add(id)
-  }
-  expandedIds.value = newSet
 }
 
 function goDetail(task: TaskRecord) {
