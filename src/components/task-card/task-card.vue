@@ -17,72 +17,103 @@ const emit = defineEmits<{
   (e: 'delete', task: TaskRecord): void
 }>()
 
-const statusDotClass = computed(() => {
+const statusConfig = computed(() => {
   switch (props.task.task_state) {
     case '完成':
-      return 'bg-success'
+      return { dot: 'bg-success', badge: 'badge-done', label: '完成', color: '#0D9488' }
     case '进行中':
-      return 'bg-primary'
+      return { dot: 'bg-primary', badge: 'badge-doing', label: '进行中', color: '#2563EB' }
     case '待接收':
-      return 'bg-warning'
+      return { dot: 'bg-warning', badge: 'badge-pending', label: '待接收', color: '#D97706' }
     default:
-      return 'bg-gray-400'
-  }
-})
-
-const statusBadgeClass = computed(() => {
-  switch (props.task.task_state) {
-    case '完成':
-      return 'badge-done'
-    case '进行中':
-      return 'badge-doing'
-    case '待接收':
-      return 'badge-pending'
-    default:
-      return 'badge-done'
+      return { dot: 'bg-gray-400', badge: 'badge-done', label: props.task.task_state || '未知', color: '#64748B' }
   }
 })
 
 const workload = computed(() => {
   return props.task.actual_workload || props.task.plan_workload || 0
 })
+
+const taskTypeIcon = computed(() => {
+  switch (props.task.task_type) {
+    case '开发': return 'i-carbon-code'
+    case '测试': return 'i-carbon-search'
+    case '需求': return 'i-carbon-document'
+    case '问题单': return 'i-carbon-warning'
+    default: return 'i-carbon-folder'
+  }
+})
 </script>
 
 <template>
   <view
-    class="card px-lg py-md mb-md active:scale-[0.98] transition-transform"
+    class="bg-white rounded-16rpx px-lg py-lg mb-md border border-gray-100 shadow-sm active:shadow-md active:scale-[0.99] transition-all duration-150"
     @tap="emit('click', task)"
   >
+    <!-- top row: task name + actions -->
     <view class="flex items-start gap-md">
-      <!-- status dot -->
-      <view class="w-16rpx h-16rpx rounded-full mt-12rpx flex-shrink-0" :class="statusDotClass" />
+      <!-- status indicator -->
+      <view class="mt-4rpx flex-shrink-0">
+        <view
+          class="w-20rpx h-20rpx rounded-full flex-center"
+          :style="{ backgroundColor: statusConfig.color + '15' }"
+        >
+          <view class="w-10rpx h-10rpx rounded-full" :class="statusConfig.dot" />
+        </view>
+      </view>
+
       <!-- content -->
       <view class="flex-1 min-w-0">
-        <view class="flex items-center justify-between">
-          <text class="text-30rpx font-500 text-gray-900 truncate">{{ task.task_name }}</text>
-          <view v-if="showActions" class="flex items-center flex-shrink-0">
+        <view class="flex items-center justify-between gap-sm">
+          <text class="text-30rpx font-600 text-gray-900 truncate flex-1">{{ task.task_name }}</text>
+          <view v-if="showActions" class="flex items-center flex-shrink-0 gap-4rpx">
             <view
-              class="i-carbon-edit text-32rpx text-gray-400 active:text-primary w-60rpx h-60rpx flex-center"
+              class="w-56rpx h-56rpx rounded-12rpx flex-center active:bg-gray-100 transition-colors"
               @tap.stop="emit('edit', task)"
-            />
+            >
+              <view class="i-carbon-edit text-28rpx text-gray-400" />
+            </view>
             <view
-              class="i-carbon-trash-can text-32rpx text-gray-400 active:text-danger w-60rpx h-60rpx flex-center"
+              class="w-56rpx h-56rpx rounded-12rpx flex-center active:bg-red-50 transition-colors"
               @tap.stop="emit('delete', task)"
-            />
+            >
+              <view class="i-carbon-trash-can text-28rpx text-gray-400" />
+            </view>
           </view>
         </view>
+
+        <!-- meta row -->
         <view class="flex items-center gap-sm mt-8rpx">
-          <text v-if="task.project_name" class="text-24rpx text-gray-500">{{ task.project_name }}</text>
-          <text class="text-24rpx text-gray-400">{{ workload }}h</text>
+          <view v-if="task.project_name" class="flex items-center gap-4rpx">
+            <view class="i-carbon-folder text-20rpx text-gray-400" />
+            <text class="text-24rpx text-gray-500">{{ task.project_name }}</text>
+          </view>
+          <view class="flex items-center gap-4rpx">
+            <view :class="[taskTypeIcon, 'text-20rpx text-gray-400']" />
+            <text class="text-24rpx text-gray-400">{{ task.task_type }}</text>
+          </view>
         </view>
-        <view v-if="showDesc && task.finish_desc" class="mt-sm">
-          <text class="text-24rpx text-gray-500 line-clamp-2">{{ task.finish_desc }}</text>
+
+        <!-- workload + type -->
+        <view class="flex items-center gap-sm mt-8rpx">
+          <view class="flex items-center gap-4rpx bg-gray-50 rounded-full px-sm py-2rpx">
+            <view class="i-carbon-time text-20rpx text-gray-500" />
+            <text class="text-24rpx font-500 text-gray-600">{{ workload }}h</text>
+          </view>
+        </view>
+
+        <!-- description (expandable) -->
+        <view v-if="showDesc && task.finish_desc" class="mt-sm bg-gray-50 rounded-8rpx px-md py-sm">
+          <text class="text-24rpx text-gray-500 line-clamp-3">{{ task.finish_desc }}</text>
         </view>
       </view>
     </view>
-    <!-- bottom status -->
-    <view class="flex items-center justify-between mt-md">
-      <text :class="statusBadgeClass">{{ task.task_state }}</text>
+
+    <!-- bottom row: status badge + date -->
+    <view class="flex items-center justify-between mt-md pt-md border-t border-gray-50">
+      <view class="flex items-center gap-sm">
+        <text :class="statusConfig.badge">{{ statusConfig.label }}</text>
+      </view>
       <text class="text-22rpx text-gray-400">{{ task.execute_date }}</text>
     </view>
   </view>

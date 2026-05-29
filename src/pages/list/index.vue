@@ -18,6 +18,8 @@ const totalWorkload = computed(() =>
   tasks.value.reduce((sum, t) => sum + (t.actual_workload || t.plan_workload || 0), 0),
 )
 
+const doneCount = computed(() => tasks.value.filter(t => t.task_state === '完成').length)
+
 const groupedTasks = computed(() => {
   const groups: Record<string, { date: string; tasks: TaskRecord[]; totalWorkload: number }> = {}
   for (const t of tasks.value) {
@@ -29,6 +31,22 @@ const groupedTasks = computed(() => {
   }
   return Object.values(groups).sort((a, b) => b.date.localeCompare(a.date))
 })
+
+function getWeekday(dateStr: string): string {
+  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  const parts = dateStr.split('-')
+  if (parts.length !== 3) return ''
+  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+  return weekdays[date.getDay()]
+}
+
+function isToday(dateStr: string): boolean {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return dateStr === `${y}-${m}-${d}`
+}
 
 async function loadData(pageNo: number = 1) {
   if (!authStore.isLoggedIn) {
@@ -112,11 +130,14 @@ onShow(() => {
 </script>
 
 <template>
-  <view class="min-h-screen bg-gray-50 pb-safe">
+  <view class="min-h-screen pb-safe" style="background: linear-gradient(180deg, #2563EB 0%, #EFF6FF 40%, #F8FAFC 40%);">
     <!-- nav -->
-    <view class="bg-white border-b border-gray-100">
-      <view class="page-container flex items-center pt-lg pb-md">
-        <text class="text-36rpx font-600 text-gray-900 flex-1">日报列表</text>
+    <view class="page-container">
+      <view class="flex items-center justify-between pt-lg pb-32rpx">
+        <text class="text-40rpx font-700 text-white">日报列表</text>
+        <view v-if="authStore.isLoggedIn" class="flex items-center gap-sm">
+          <text class="text-26rpx text-white/80">{{ authStore.getCurrentUserName() }}</text>
+        </view>
       </view>
     </view>
 
@@ -129,25 +150,55 @@ onShow(() => {
     >
       <!-- top area: filters + summary -->
       <template #top>
-        <!-- date filter pills -->
-        <scroll-view scroll-x class="pt-lg pb-sm whitespace-nowrap">
-          <view class="flex gap-sm">
-            <view
-              v-for="f in DATE_FILTERS"
-              :key="f.value"
-              class="pill inline-block"
-              :class="currentFilter === f.value ? 'pill-active' : 'pill-inactive'"
-              @tap="changeFilter(f.value)"
-            >
-              {{ f.label }}
+        <!-- filter + summary card -->
+        <view class="bg-white rounded-24rpx shadow-sm border border-gray-100 px-lg py-lg mb-lg -mt-16rpx">
+          <!-- filter pills -->
+          <scroll-view scroll-x class="whitespace-nowrap mb-lg">
+            <view class="flex gap-sm">
+              <view
+                v-for="f in DATE_FILTERS"
+                :key="f.value"
+                class="pill inline-block"
+                :class="currentFilter === f.value ? 'pill-active' : 'pill-inactive'"
+                @tap="changeFilter(f.value)"
+              >
+                {{ f.label }}
+              </view>
+            </view>
+          </scroll-view>
+
+          <!-- summary stats -->
+          <view class="flex items-center gap-lg">
+            <view class="flex items-center gap-sm flex-1">
+              <view class="w-48rpx h-48rpx rounded-12rpx bg-primary/10 flex-center">
+                <view class="i-carbon-document text-24rpx text-primary" />
+              </view>
+              <view>
+                <text class="text-24rpx text-gray-400 block">共</text>
+                <text class="text-30rpx font-600 text-gray-900">{{ total }}</text>
+              </view>
+            </view>
+            <view class="w-1rpx h-48rpx bg-gray-100" />
+            <view class="flex items-center gap-sm flex-1">
+              <view class="w-48rpx h-48rpx rounded-12rpx bg-success/10 flex-center">
+                <view class="i-carbon-checkmark text-24rpx text-success" />
+              </view>
+              <view>
+                <text class="text-24rpx text-gray-400 block">完成</text>
+                <text class="text-30rpx font-600 text-gray-900">{{ doneCount }}</text>
+              </view>
+            </view>
+            <view class="w-1rpx h-48rpx bg-gray-100" />
+            <view class="flex items-center gap-sm flex-1">
+              <view class="w-48rpx h-48rpx rounded-12rpx bg-warning/10 flex-center">
+                <view class="i-carbon-time text-24rpx text-warning" />
+              </view>
+              <view>
+                <text class="text-24rpx text-gray-400 block">工时</text>
+                <text class="text-30rpx font-600 text-gray-900">{{ totalWorkload.toFixed(1) }}h</text>
+              </view>
             </view>
           </view>
-        </scroll-view>
-
-        <!-- summary -->
-        <view class="flex items-center justify-between mt-md mb-lg px-md py-sm bg-white rounded-12rpx border border-gray-100">
-          <text class="text-26rpx text-gray-500">共 {{ total }} 条</text>
-          <text class="text-26rpx text-gray-700 font-500">{{ totalWorkload.toFixed(1) }}h</text>
         </view>
 
         <!-- not logged in -->
@@ -167,29 +218,51 @@ onShow(() => {
       <!-- grouped list -->
       <template v-else>
         <view
-          v-for="group in groupedTasks"
+          v-for="(group, groupIdx) in groupedTasks"
           :key="group.date"
-          class="mb-lg"
+          class="mb-lg fade-in"
+          :style="{ animationDelay: `${groupIdx * 50}ms` }"
         >
-          <!-- date header -->
-          <view class="flex items-center justify-between py-sm mb-sm">
-            <view class="flex items-center gap-sm">
-              <view class="i-carbon-calendar text-28rpx text-primary" />
-              <text class="text-28rpx font-500 text-gray-700">{{ formatDate(group.date) }}</text>
+          <!-- date header with timeline -->
+          <view class="flex items-center gap-sm mb-sm">
+            <!-- timeline dot -->
+            <view class="relative flex flex-col items-center">
+              <view
+                class="w-16rpx h-16rpx rounded-full border-4rpx flex-shrink-0"
+                :class="isToday(group.date) ? 'border-primary bg-primary/20' : 'border-gray-300 bg-white'"
+              />
             </view>
-            <text class="text-24rpx text-gray-500">{{ group.totalWorkload.toFixed(1) }}h</text>
+            <!-- date info -->
+            <view class="flex items-baseline gap-sm flex-1">
+              <text class="text-30rpx font-600 text-gray-900">{{ formatDate(group.date) }}</text>
+              <text
+                v-if="isToday(group.date)"
+                class="text-20rpx font-500 text-primary bg-primary/10 px-sm py-2rpx rounded-full"
+              >
+                今天
+              </text>
+            </view>
+            <!-- group stats -->
+            <view class="flex items-center gap-xs">
+              <text class="text-24rpx text-gray-400">{{ group.tasks.length }}条</text>
+              <text class="text-24rpx font-500 text-gray-600">{{ group.totalWorkload.toFixed(1) }}h</text>
+            </view>
           </view>
 
           <!-- tasks -->
-          <task-card
-            v-for="task in group.tasks"
-            :key="task.id"
-            :task="task"
-            :show-desc="expandedIds.has(task.id!)"
-            @click="toggleExpand(task.id!)"
-            @edit="goEdit(task)"
-            @delete="handleDelete(task)"
-          />
+          <view class="ml-20rpx pl-lg border-l-2rpx border-gray-100">
+            <task-card
+              v-for="(task, taskIdx) in group.tasks"
+              :key="task.id"
+              :task="task"
+              :show-desc="expandedIds.has(task.id!)"
+              class="fade-in"
+              :style="{ animationDelay: `${groupIdx * 50 + taskIdx * 30}ms` }"
+              @click="toggleExpand(task.id!)"
+              @edit="goEdit(task)"
+              @delete="handleDelete(task)"
+            />
+          </view>
         </view>
 
         <empty-state

@@ -97,6 +97,7 @@ export default defineConfig({
     'i-carbon-circle-dash',
     'i-carbon-error-outline',
     'i-carbon-folder',
+    'i-carbon-document',
     'i-carbon-tag',
     'i-carbon-text-font',
     'i-carbon-text-align-left',
