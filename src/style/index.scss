@@ -45,6 +45,19 @@ page {
   padding-right: 32rpx;
 }
 
+/* Wide screen: offset content for sidebar (200px) */
+@media screen and (min-width: 960px) {
+  .page-container {
+    margin-left: 200px;
+    max-width: calc(1200px - 200px);
+  }
+
+  .page-container-narrow {
+    margin-left: 200px;
+    max-width: calc(800px);
+  }
+}
+
 /* Responsive grid: 1 col mobile → 2 col tablet → 3 col desktop */
 .responsive-grid-3 {
   display: grid;
