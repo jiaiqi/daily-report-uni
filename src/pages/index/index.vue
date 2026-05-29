@@ -70,8 +70,9 @@ onShow(() => {
 
 <template>
   <view class="min-h-screen bg-gray-50 pb-safe">
+    <view class="page-container">
     <!-- header -->
-    <view class="flex items-center justify-between px-lg pt-lg pb-md">
+    <view class="flex items-center justify-between pt-lg pb-md">
       <text class="text-40rpx font-700 text-gray-900">日报管理</text>
       <view
         v-if="authStore.isLoggedIn"
@@ -102,13 +103,13 @@ onShow(() => {
     </view>
 
     <!-- banner -->
-    <view class="mx-lg mt-lg bg-gradient-to-br from-primary to-primary-dark rounded-24rpx px-xl py-xl">
+    <view class="mt-lg bg-gradient-to-br from-primary to-primary-dark rounded-24rpx px-xl py-xl">
       <text class="text-28rpx text-white/80">{{ formatDate(today) }}</text>
       <text class="text-44rpx font-700 text-white mt-sm block">今日概览</text>
     </view>
 
     <!-- stat cards -->
-    <view class="grid grid-cols-3 gap-md mx-lg mt-lg">
+    <view class="responsive-grid-3 mt-lg">
       <stat-card
         icon="i-carbon-hourglass"
         :value="totalWorkload.toFixed(1) + 'h'"
@@ -130,7 +131,7 @@ onShow(() => {
     </view>
 
     <!-- task list -->
-    <view class="mx-lg mt-xl mb-xl">
+    <view class="mt-xl mb-xl">
       <text class="section-title block">今日任务</text>
 
       <!-- loading skeleton -->
@@ -168,6 +169,7 @@ onShow(() => {
         @action="goWrite"
       />
     </view>
+    </view><!-- /page-container -->
 
     <!-- FAB -->
     <view

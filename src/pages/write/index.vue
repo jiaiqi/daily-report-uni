@@ -163,17 +163,20 @@ function goBack() {
 <template>
   <view class="min-h-screen bg-gray-50 pb-safe">
     <!-- nav -->
-    <view class="flex items-center px-lg pt-lg pb-md bg-white border-b border-gray-100">
-      <view class="w-60rpx h-60rpx flex-center active:opacity-60" @tap="goBack">
-        <view class="i-carbon-arrow-left text-36rpx text-gray-700" />
+    <view class="bg-white border-b border-gray-100">
+      <view class="page-container-narrow flex items-center pt-lg pb-md">
+        <view class="w-60rpx h-60rpx flex-center active:opacity-60" @tap="goBack">
+          <view class="i-carbon-arrow-left text-36rpx text-gray-700" />
+        </view>
+        <text class="text-36rpx font-600 text-gray-900 flex-1 text-center mr-60rpx">
+          {{ isEdit ? '编辑日报' : '写日报' }}
+        </text>
       </view>
-      <text class="text-36rpx font-600 text-gray-900 flex-1 text-center mr-60rpx">
-        {{ isEdit ? '编辑日报' : '写日报' }}
-      </text>
     </view>
 
     <!-- form -->
-    <scroll-view scroll-y class="px-lg pt-lg pb-2xl" style="height: calc(100vh - 150rpx)">
+    <scroll-view scroll-y class="pt-lg pb-2xl" style="height: calc(100vh - 150rpx)">
+      <view class="page-container-narrow">
       <!-- task name -->
       <view class="mb-lg">
         <text class="text-28rpx font-500 text-gray-700 mb-sm block">任务名称 *</text>
@@ -294,6 +297,7 @@ function goBack() {
         <view v-if="submitting" class="i-carbon-circle-dash animate-spin text-32rpx mr-sm" />
         <text>{{ submitting ? '提交中...' : '提交' }}</text>
       </button>
+      </view><!-- /page-container-narrow -->
     </scroll-view>
   </view>
 </template>

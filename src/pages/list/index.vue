@@ -100,88 +100,92 @@ onShow(() => {
 <template>
   <view class="min-h-screen bg-gray-50 pb-safe">
     <!-- nav -->
-    <view class="flex items-center px-lg pt-lg pb-md bg-white border-b border-gray-100">
-      <text class="text-36rpx font-600 text-gray-900 flex-1">日报列表</text>
-    </view>
-
-    <!-- date filter pills -->
-    <scroll-view scroll-x class="px-lg pt-lg pb-sm whitespace-nowrap">
-      <view class="flex gap-sm">
-        <view
-          v-for="f in DATE_FILTERS"
-          :key="f.value"
-          class="pill inline-block"
-          :class="currentFilter === f.value ? 'pill-active' : 'pill-inactive'"
-          @tap="changeFilter(f.value)"
-        >
-          {{ f.label }}
-        </view>
-      </view>
-    </scroll-view>
-
-    <!-- summary -->
-    <view class="flex items-center justify-between mx-lg mt-md mb-lg px-md py-sm bg-white rounded-12rpx border border-gray-100">
-      <text class="text-26rpx text-gray-500">共 {{ total }} 条</text>
-      <text class="text-26rpx text-gray-700 font-500">{{ totalWorkload.toFixed(1) }}h</text>
-    </view>
-
-    <!-- not logged in -->
-    <empty-state
-      v-if="!authStore.isLoggedIn"
-      title="请先登录查看日报列表"
-      action-text="去登录"
-      @action="authStore.showLoginDialog()"
-    />
-
-    <!-- loading -->
-    <view v-else-if="loading && tasks.length === 0" class="flex flex-col gap-md mx-lg">
-      <view v-for="i in 3" :key="i" class="card px-lg py-md animate-pulse">
-        <view class="h-32rpx bg-gray-200 rounded w-2/3 mb-sm" />
-        <view class="h-24rpx bg-gray-100 rounded w-1/2" />
+    <view class="bg-white border-b border-gray-100">
+      <view class="page-container flex items-center pt-lg pb-md">
+        <text class="text-36rpx font-600 text-gray-900 flex-1">日报列表</text>
       </view>
     </view>
 
-    <!-- grouped list -->
-    <template v-else>
-      <view
-        v-for="group in groupedTasks"
-        :key="group.date"
-        class="mx-lg mb-lg"
-      >
-        <!-- date header -->
-        <view class="flex items-center justify-between py-sm mb-sm">
-          <view class="flex items-center gap-sm">
-            <view class="i-carbon-calendar text-28rpx text-primary" />
-            <text class="text-28rpx font-500 text-gray-700">{{ formatDate(group.date) }}</text>
+    <view class="page-container">
+      <!-- date filter pills -->
+      <scroll-view scroll-x class="pt-lg pb-sm whitespace-nowrap">
+        <view class="flex gap-sm">
+          <view
+            v-for="f in DATE_FILTERS"
+            :key="f.value"
+            class="pill inline-block"
+            :class="currentFilter === f.value ? 'pill-active' : 'pill-inactive'"
+            @tap="changeFilter(f.value)"
+          >
+            {{ f.label }}
           </view>
-          <text class="text-24rpx text-gray-500">{{ group.totalWorkload.toFixed(1) }}h</text>
+        </view>
+      </scroll-view>
+
+      <!-- summary -->
+      <view class="flex items-center justify-between mt-md mb-lg px-md py-sm bg-white rounded-12rpx border border-gray-100">
+        <text class="text-26rpx text-gray-500">共 {{ total }} 条</text>
+        <text class="text-26rpx text-gray-700 font-500">{{ totalWorkload.toFixed(1) }}h</text>
+      </view>
+
+      <!-- not logged in -->
+      <empty-state
+        v-if="!authStore.isLoggedIn"
+        title="请先登录查看日报列表"
+        action-text="去登录"
+        @action="authStore.showLoginDialog()"
+      />
+
+      <!-- loading -->
+      <view v-else-if="loading && tasks.length === 0" class="flex flex-col gap-md">
+        <view v-for="i in 3" :key="i" class="card px-lg py-md animate-pulse">
+          <view class="h-32rpx bg-gray-200 rounded w-2/3 mb-sm" />
+          <view class="h-24rpx bg-gray-100 rounded w-1/2" />
+        </view>
+      </view>
+
+      <!-- grouped list -->
+      <template v-else>
+        <view
+          v-for="group in groupedTasks"
+          :key="group.date"
+          class="mb-lg"
+        >
+          <!-- date header -->
+          <view class="flex items-center justify-between py-sm mb-sm">
+            <view class="flex items-center gap-sm">
+              <view class="i-carbon-calendar text-28rpx text-primary" />
+              <text class="text-28rpx font-500 text-gray-700">{{ formatDate(group.date) }}</text>
+            </view>
+            <text class="text-24rpx text-gray-500">{{ group.totalWorkload.toFixed(1) }}h</text>
+          </view>
+
+          <!-- tasks -->
+          <task-card
+            v-for="task in group.tasks"
+            :key="task.id"
+            :task="task"
+            :show-desc="expandedIds.has(task.id!)"
+            @click="toggleExpand(task.id!)"
+            @edit="goEdit(task)"
+          />
         </view>
 
-        <!-- tasks -->
-        <task-card
-          v-for="task in group.tasks"
-          :key="task.id"
-          :task="task"
-          :show-desc="expandedIds.has(task.id!)"
-          @click="toggleExpand(task.id!)"
-          @edit="goEdit(task)"
+        <!-- load more -->
+        <view
+          v-if="hasMore"
+          class="mb-xl py-md text-center btn-ghost rounded-12rpx"
+          @tap="loadMore"
+        >
+          {{ loading ? '加载中...' : '加载更多' }}
+        </view>
+
+        <empty-state
+          v-if="tasks.length === 0 && !loading"
+          title="暂无日报记录"
         />
-      </view>
-
-      <!-- load more -->
-      <view
-        v-if="hasMore"
-        class="mx-lg mb-xl py-md text-center btn-ghost rounded-12rpx"
-        @tap="loadMore"
-      >
-        {{ loading ? '加载中...' : '加载更多' }}
-      </view>
-
-      <empty-state
-        v-if="tasks.length === 0 && !loading"
-        title="暂无日报记录"
-      />
-    </template>
+      </template>
+    </view>
 
     <!-- login dialog -->
     <login-dialog

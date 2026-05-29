@@ -108,7 +108,7 @@ function skipTenantSelect() {
     <view style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5);" />
 
     <!-- Login form -->
-    <view v-if="!isTenantSelectMode" style="position: relative; width: 630rpx; background: #fff; border-radius: 32rpx; padding: 48rpx; z-index: 10;" @tap.stop>
+    <view v-if="!isTenantSelectMode" style="position: relative; width: 90%; max-width: 630rpx; background: #fff; border-radius: 32rpx; padding: 48rpx; z-index: 10;" @tap.stop>
       <view style="position: absolute; top: 24rpx; right: 24rpx; width: 60rpx; height: 60rpx; display: flex; align-items: center; justify-content: center;" @tap="close">
         <view class="i-carbon-close text-36rpx text-gray-400" />
       </view>
@@ -166,7 +166,7 @@ function skipTenantSelect() {
     </view>
 
     <!-- Tenant selector -->
-    <view v-else style="position: relative; width: 630rpx; max-height: 80vh; background: #fff; border-radius: 32rpx; padding: 48rpx; z-index: 10; display: flex; flex-direction: column;" @tap.stop>
+    <view v-else style="position: relative; width: 90%; max-width: 630rpx; max-height: 80vh; background: #fff; border-radius: 32rpx; padding: 48rpx; z-index: 10; display: flex; flex-direction: column;" @tap.stop>
       <view style="display: flex; align-items: center; gap: 12rpx; margin-bottom: 12rpx;">
         <view class="i-carbon-office-building text-40rpx text-primary" />
         <text style="font-size: 36rpx; font-weight: 600; color: #0F172A;">选择租户</text>
