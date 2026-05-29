@@ -9,6 +9,7 @@ import type { TaskRecord } from '@/api/types'
 const authStore = useAuthStore()
 const tasks = ref<TaskRecord[]>([])
 const currentFilter = ref('本周')
+const searchKeyword = ref('')
 const total = ref(0)
 const pageSize = 30
 const expandedIds = ref<Set<number>>(new Set())
@@ -20,9 +21,18 @@ const totalWorkload = computed(() =>
 
 const doneCount = computed(() => tasks.value.filter(t => t.task_state === '完成').length)
 
+const filteredTasks = computed(() => {
+  if (!searchKeyword.value.trim()) return tasks.value
+  const kw = searchKeyword.value.trim().toLowerCase()
+  return tasks.value.filter(t =>
+    t.task_name.toLowerCase().includes(kw)
+    || (t.project_name && t.project_name.toLowerCase().includes(kw)),
+  )
+})
+
 const groupedTasks = computed(() => {
   const groups: Record<string, { date: string; tasks: TaskRecord[]; totalWorkload: number }> = {}
-  for (const t of tasks.value) {
+  for (const t of filteredTasks.value) {
     if (!groups[t.execute_date]) {
       groups[t.execute_date] = { date: t.execute_date, tasks: [], totalWorkload: 0 }
     }
@@ -169,6 +179,21 @@ onShow(() => {
       <template #top>
         <!-- filter + summary card -->
         <view class="bg-white rounded-24rpx shadow-sm border border-gray-100 px-lg py-lg mb-lg -mt-16rpx">
+          <!-- search input -->
+          <view class="flex items-center bg-gray-50 rounded-12rpx px-md py-sm mb-lg border border-gray-100">
+            <view class="i-carbon-search text-28rpx text-gray-400 mr-sm" />
+            <input
+              v-model="searchKeyword"
+              class="flex-1 text-26rpx text-gray-900"
+              placeholder="搜索任务名或项目名..."
+              confirm-type="search"
+            />
+            <view
+              v-if="searchKeyword"
+              class="i-carbon-close text-24rpx text-gray-400 ml-sm"
+              @tap="searchKeyword = ''"
+            />
+          </view>
           <!-- filter pills -->
           <scroll-view scroll-x class="whitespace-nowrap mb-lg">
             <view class="flex gap-sm">
