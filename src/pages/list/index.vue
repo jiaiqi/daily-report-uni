@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
-import { deleteDaily, queryDailyList } from '@/api/daily'
+import { deleteDaily, queryDailyList, updateDaily } from '@/api/daily'
 import { DATE_FILTERS } from '@/utils/constants'
 import { formatDate } from '@/utils/helpers'
 import type { TaskRecord } from '@/api/types'
@@ -124,6 +124,19 @@ async function handleDelete(task: TaskRecord) {
       }
     },
   })
+}
+
+async function handleStatusChange(task: TaskRecord, newStatus: string) {
+  try {
+    await updateDaily(task.id!, { task_state: newStatus })
+    uni.showToast({ title: `已切换为${newStatus}`, icon: 'success' })
+    paging.value?.refresh()
+  }
+  catch (e: any) {
+    if (e.message !== 'LOGIN_EXPIRED') {
+      uni.showToast({ title: e.message || '操作失败', icon: 'none' })
+    }
+  }
 }
 
 onShow(() => {
@@ -264,6 +277,7 @@ onShow(() => {
               @click="goDetail(task)"
               @edit="goEdit(task)"
               @delete="handleDelete(task)"
+              @status-change="handleStatusChange(task, $event)"
             />
           </view>
         </view>

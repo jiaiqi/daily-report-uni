@@ -15,7 +15,17 @@ const emit = defineEmits<{
   (e: 'click', task: TaskRecord): void
   (e: 'edit', task: TaskRecord): void
   (e: 'delete', task: TaskRecord): void
+  (e: 'statusChange', task: TaskRecord, newStatus: string): void
 }>()
+
+const statusCycle = ['待接收', '进行中', '完成']
+
+function toggleStatus() {
+  const currentIdx = statusCycle.indexOf(props.task.task_state)
+  const nextIdx = (currentIdx + 1) % statusCycle.length
+  const nextStatus = statusCycle[nextIdx]
+  emit('statusChange', props.task, nextStatus)
+}
 
 const statusConfig = computed(() => {
   switch (props.task.task_state) {
@@ -111,8 +121,12 @@ const taskTypeIcon = computed(() => {
 
     <!-- bottom row: status badge + date -->
     <view class="flex items-center justify-between mt-md pt-md border-t border-gray-50">
-      <view class="flex items-center gap-sm">
+      <view
+        class="flex items-center gap-4rpx active:opacity-60 transition-opacity"
+        @tap.stop="toggleStatus"
+      >
         <text :class="statusConfig.badge">{{ statusConfig.label }}</text>
+        <view class="i-carbon-chevron-right text-20rpx" :style="{ color: statusConfig.color }" />
       </view>
       <text class="text-22rpx text-gray-400">{{ task.execute_date }}</text>
     </view>
