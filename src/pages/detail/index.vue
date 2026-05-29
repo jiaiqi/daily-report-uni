@@ -179,12 +179,5 @@ onLoad((query: any) => {
         @action="uni.navigateBack()"
       />
     </view>
-
-    <!-- login dialog -->
-    <login-dialog
-      :visible="authStore.loginDialogVisible"
-      @update:visible="authStore.hideLoginDialog()"
-      @success="authStore.hideLoginDialog()"
-    />
   </view>
 </template>

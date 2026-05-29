@@ -229,7 +229,7 @@ onShow(() => {
           v-if="!authStore.isLoggedIn"
           title="请先登录查看日报列表"
           action-text="去登录"
-          @action="authStore.showLoginDialog()"
+          @action="authStore.navigateToLogin()"
         />
       </template>
 
@@ -306,12 +306,5 @@ onShow(() => {
         />
       </template>
     </z-paging>
-
-    <!-- login dialog -->
-    <login-dialog
-      :visible="authStore.loginDialogVisible"
-      @update:visible="authStore.hideLoginDialog()"
-      @success="authStore.hideLoginDialog()"
-    />
   </view>
 </template>

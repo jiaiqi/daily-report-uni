@@ -5,7 +5,7 @@ import type { TaskRecord, DailyQueryParams, DailyQueryResponse, LoginResponse, T
 function checkAuth(result: any) {
   if (result.resultCode === '0011' || (result.state === 'FAILURE' && result.resultCode === '0011')) {
     const authStore = useAuthStore()
-    authStore.showLoginDialog()
+    authStore.navigateToLogin()
     throw new Error('LOGIN_EXPIRED')
   }
 }

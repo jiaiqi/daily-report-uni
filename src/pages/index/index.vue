@@ -76,7 +76,7 @@ async function handleDelete(task: any) {
 }
 
 function handleLogin() {
-  authStore.showLoginDialog()
+  authStore.navigateToLogin()
 }
 
 function handleLogout() {
@@ -242,12 +242,5 @@ onShow(() => {
     >
       <view class="i-carbon-add text-48rpx text-white" />
     </view>
-
-    <!-- login dialog -->
-    <login-dialog
-      :visible="authStore.loginDialogVisible"
-      @update:visible="authStore.hideLoginDialog()"
-      @success="authStore.hideLoginDialog()"
-    />
   </view>
 </template>

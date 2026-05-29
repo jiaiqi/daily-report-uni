@@ -3,9 +3,6 @@ import { onHide, onLaunch, onShow } from '@dcloudio/uni-app'
 import { onMounted, onUnmounted } from 'vue'
 import { navigateToInterceptor } from '@/router/interceptor'
 import { tabbarStore } from '@/tabbar/store'
-import { useAuthStore } from '@/store/auth'
-
-const authStore = useAuthStore()
 
 onLaunch((options) => {
 })
@@ -43,11 +40,6 @@ onUnmounted(() => {
 <template>
   <view class="app-root">
     <router-view />
-    <login-dialog
-      :visible="authStore.loginDialogVisible"
-      @update:visible="authStore.hideLoginDialog()"
-      @success="authStore.hideLoginDialog()"
-    />
   </view>
 </template>
 

@@ -143,7 +143,7 @@ onShow(() => {
         v-if="!authStore.isLoggedIn"
         title="请先登录查看统计分析"
         action-text="去登录"
-        @action="authStore.showLoginDialog()"
+        @action="authStore.navigateToLogin()"
       />
 
       <!-- loading -->
@@ -237,12 +237,5 @@ onShow(() => {
         </view>
       </template>
     </view>
-
-    <!-- login dialog -->
-    <login-dialog
-      :visible="authStore.loginDialogVisible"
-      @update:visible="authStore.hideLoginDialog()"
-      @success="authStore.hideLoginDialog()"
-    />
   </view>
 </template>

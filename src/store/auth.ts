@@ -21,7 +21,6 @@ export const useAuthStore = defineStore('auth', () => {
       }
     })(),
   )
-  const loginDialogVisible = ref(false)
   const rememberUsername = ref(uni.getStorageSync('remember_username') || '')
 
   const isLoggedIn = computed(() => !!ticket.value)
@@ -54,12 +53,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  function showLoginDialog() {
-    loginDialogVisible.value = true
-  }
-
-  function hideLoginDialog() {
-    loginDialogVisible.value = false
+  function navigateToLogin() {
+    // Avoid duplicate navigation
+    const pages = getCurrentPages()
+    const currentPage = pages[pages.length - 1]
+    if (currentPage?.route === 'pages/login/index') return
+    uni.navigateTo({ url: '/pages/login/index' })
   }
 
   function logout() {
@@ -79,14 +78,12 @@ export const useAuthStore = defineStore('auth', () => {
     ticket,
     userInfo,
     isLoggedIn,
-    loginDialogVisible,
     rememberUsername,
     getTicket,
     getCurrentUserName,
     getCurrentUserNo,
     saveAuthInfo,
-    showLoginDialog,
-    hideLoginDialog,
+    navigateToLogin,
     logout,
     saveRememberUsername,
   }
