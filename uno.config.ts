@@ -104,6 +104,7 @@ export default defineConfig({
     'i-carbon-menu',
     'i-carbon-code',
     'i-carbon-user',
+    'i-carbon-office-building',
     'i-carbon-ibm-watson-language-translator',
   ],
   rules: [

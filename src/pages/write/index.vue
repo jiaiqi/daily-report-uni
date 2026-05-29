@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
-import { addDaily, queryDailyList, updateDaily } from '@/api/daily'
+import { addDaily, queryDailyById, updateDaily } from '@/api/daily'
 import { TASK_TYPES, TASK_STATES } from '@/utils/constants'
 import { getTodayStr } from '@/utils/helpers'
 
@@ -71,12 +71,7 @@ function saveProjectHistory(name: string) {
 async function loadTask(id: number) {
   loading.value = true
   try {
-    const res = await queryDailyList({
-      dateCondition: '过去1月',
-      executorName: authStore.getCurrentUserName(),
-      pageSize: 200,
-    })
-    const task = res.list.find((t) => t.id === Number(id))
+    const task = await queryDailyById(Number(id))
     if (task) {
       form.value = {
         task_name: task.task_name || '',

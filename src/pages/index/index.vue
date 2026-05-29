@@ -50,6 +50,19 @@ function handleLogin() {
   authStore.showLoginDialog()
 }
 
+function handleLogout() {
+  uni.showModal({
+    title: '提示',
+    content: '确定要退出登录吗？',
+    success: (res) => {
+      if (res.confirm) {
+        authStore.logout()
+        uni.reLaunch({ url: '/pages/index/index' })
+      }
+    },
+  })
+}
+
 onShow(() => {
   loadData()
 })
@@ -70,6 +83,12 @@ onShow(() => {
           @tap="handleLogin"
         >
           <view class="i-carbon-user-avatar text-32rpx text-primary" />
+        </view>
+        <view
+          class="w-56rpx h-56rpx rounded-full flex-center active:opacity-60"
+          @tap="handleLogout"
+        >
+          <view class="i-carbon-logout text-28rpx text-gray-500" />
         </view>
       </view>
       <view

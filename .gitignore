@@ -12,6 +12,12 @@ node_modules
 dist
 *.local
 
+# Vite timestamp files
+vite.config.ts.timestamp-*
+
+# Claude Code
+CLAUDE.md
+
 # Editor directories and files
 .idea
 *.suo
