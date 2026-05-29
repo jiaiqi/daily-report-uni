@@ -1,3 +1,12 @@
+export interface UserInfo {
+  real_name?: string
+  user_real_name?: string
+  user_no?: string
+  username?: string
+  otherTenantInfos?: TenantInfo[]
+  [key: string]: any
+}
+
 export interface TaskRecord {
   id?: number
   task_name: string

@@ -1,24 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-
-interface UserInfo {
-  real_name?: string
-  user_real_name?: string
-  user_no?: string
-  username?: string
-  otherTenantInfos?: Array<{ tenant_no?: string; tenant_id?: string; tenant_name: string; application?: string; application_name?: string }>
-  [key: string]: any
-}
-
-interface TenantInfo {
-  tenant_name: string
-  tenant_id: string
-}
+import type { UserInfo } from '@/api/types'
 
 interface LoginResponse {
   ticket: string
   userInfo: UserInfo
-  otherTenants?: TenantInfo[]
+  otherTenants?: Array<{ tenant_name: string; tenant_id: string }>
 }
 
 export const useAuthStore = defineStore('auth', () => {

@@ -2,13 +2,6 @@ import { http } from '@/http/http'
 import { useAuthStore } from '@/store/auth'
 import type { TaskRecord, DailyQueryParams, DailyQueryResponse, LoginResponse, TenantInfo } from './types'
 
-function getTicket(): string {
-  try {
-    return uni.getStorageSync('bx_auth_ticket_session') || uni.getStorageSync('bx_auth_ticket') || ''
-  }
-  catch { return '' }
-}
-
 function checkAuth(result: any) {
   if (result.resultCode === '0011' || (result.state === 'FAILURE' && result.resultCode === '0011')) {
     const authStore = useAuthStore()
@@ -88,7 +81,7 @@ export async function queryDailyList(params: DailyQueryParams): Promise<DailyQue
     condition,
     page: { rownumber: pageSize, pageNo },
     use_type: 'list',
-    vpage_no: getTicket(),
+    vpage_no: useAuthStore().getTicket(),
     order: [],
   }
   const result: any = await http({ url: '/oa/select/srvoa_project_task_plan_select', method: 'POST', data: body })
@@ -106,7 +99,7 @@ export async function queryDailyById(id: number): Promise<TaskRecord | null> {
     condition: [{ colName: 'id', ruleType: 'eq', value: id }],
     page: { rownumber: 1, pageNo: 1 },
     use_type: 'list',
-    vpage_no: getTicket(),
+    vpage_no: useAuthStore().getTicket(),
     order: [],
   }
   const result: any = await http({ url: '/oa/select/srvoa_project_task_plan_select', method: 'POST', data: body })
