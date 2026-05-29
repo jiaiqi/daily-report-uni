@@ -8,6 +8,7 @@ import type { TaskRecord } from '@/api/types'
 const authStore = useAuthStore()
 const data = ref<TaskRecord[]>([])
 const loading = ref(true)
+const errorMsg = ref('')
 const currentRange = ref('本周')
 
 const totalWorkload = computed(() =>
@@ -63,11 +64,14 @@ const maxProjectWorkload = computed(() =>
 
 async function loadData() {
   loading.value = true
+  errorMsg.value = ''
   try {
     data.value = await queryStatsData(currentRange.value, authStore.getCurrentUserName())
   }
-  catch (e) {
-    console.error('Load stats failed:', e)
+  catch (e: any) {
+    if (e.message !== 'LOGIN_EXPIRED') {
+      errorMsg.value = e.message || '加载失败'
+    }
   }
   finally {
     loading.value = false
@@ -114,18 +118,24 @@ onShow(() => {
 
       <!-- summary cards -->
       <view class="responsive-grid-3 mt-lg">
-        <view class="card px-md py-lg rounded-16rpx flex flex-col items-center">
-          <text class="stat-value text-primary">{{ totalWorkload.toFixed(1) }}h</text>
-          <text class="text-24rpx text-gray-500 mt-4rpx">总工时</text>
-        </view>
-        <view class="card px-md py-lg rounded-16rpx flex flex-col items-center">
-          <text class="stat-value text-success">{{ doneRate }}%</text>
-          <text class="text-24rpx text-gray-500 mt-4rpx">完成率</text>
-        </view>
-        <view class="card px-md py-lg rounded-16rpx flex flex-col items-center">
-          <text class="stat-value text-warning">{{ totalTasks }}</text>
-          <text class="text-24rpx text-gray-500 mt-4rpx">总任务</text>
-        </view>
+        <stat-card
+          icon="i-carbon-time"
+          :value="totalWorkload.toFixed(1) + 'h'"
+          label="总工时"
+          variant="primary"
+        />
+        <stat-card
+          icon="i-carbon-checkmark"
+          :value="doneRate + '%'"
+          label="完成率"
+          variant="success"
+        />
+        <stat-card
+          icon="i-carbon-document"
+          :value="totalTasks"
+          label="总任务"
+          variant="warning"
+        />
       </view>
 
       <!-- not logged in -->
@@ -143,6 +153,19 @@ onShow(() => {
         </view>
       </view>
 
+      <!-- error -->
+      <view v-else-if="errorMsg" class="mt-xl bg-red-50 border border-red-200 rounded-16rpx px-lg py-xl text-center">
+        <view class="i-carbon-warning text-48rpx text-danger mb-md" />
+        <text class="text-28rpx text-red-700 block mb-lg">{{ errorMsg }}</text>
+        <view
+          class="inline-block bg-white border border-red-300 text-red-600 rounded-12rpx px-32rpx py-12rpx text-26rpx font-500 active:bg-red-50 transition-colors"
+          @tap="loadData"
+        >
+          重新加载
+        </view>
+      </view>
+      </view>
+
       <template v-else>
         <!-- task type distribution -->
         <view class="mt-xl">
@@ -155,7 +178,7 @@ onShow(() => {
             >
               <text class="text-26rpx text-gray-700">{{ item[0] }}</text>
               <view class="flex items-center gap-sm flex-1 ml-lg">
-                <view class="h-16rpx rounded-full bg-primary flex-1" style="max-width: 300rpx;">
+                <view class="h-16rpx rounded-full bg-primary/20 flex-1" style="max-width: 300rpx;">
                   <view
                     class="h-full rounded-full bg-primary"
                     :style="{ width: `${(item[1] / totalTasks) * 100}%` }"

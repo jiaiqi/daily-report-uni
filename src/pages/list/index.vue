@@ -11,6 +11,7 @@ const authStore = useAuthStore()
 const tasks = ref<TaskRecord[]>([])
 const currentFilter = ref('本周')
 const searchKeyword = ref('')
+const errorMsg = ref('')
 const total = ref(0)
 const pageSize = 30
 const paging = ref<any>(null)
@@ -55,6 +56,7 @@ async function loadData(pageNo: number = 1) {
     paging.value?.complete(false)
     return
   }
+  errorMsg.value = ''
   try {
     const res = await queryDailyList({
       dateCondition: currentFilter.value,
@@ -71,8 +73,10 @@ async function loadData(pageNo: number = 1) {
     }
     paging.value?.complete(res.list)
   }
-  catch (e) {
-    handleError(e, '加载失败')
+  catch (e: any) {
+    if (e.message !== 'LOGIN_EXPIRED') {
+      errorMsg.value = e.message || '加载失败'
+    }
     paging.value?.complete(false)
   }
 }
@@ -233,6 +237,18 @@ onShow(() => {
       <template v-if="!authStore.isLoggedIn">
         <view />
       </template>
+
+      <!-- error -->
+      <view v-else-if="errorMsg" class="bg-red-50 border border-red-200 rounded-16rpx px-lg py-xl text-center">
+        <view class="i-carbon-warning text-48rpx text-danger mb-md" />
+        <text class="text-28rpx text-red-700 block mb-lg">{{ errorMsg }}</text>
+        <view
+          class="inline-block bg-white border border-red-300 text-red-600 rounded-12rpx px-32rpx py-12rpx text-26rpx font-500 active:bg-red-50 transition-colors"
+          @tap="paging?.refresh()"
+        >
+          重新加载
+        </view>
+      </view>
 
       <!-- grouped list -->
       <template v-else>
