@@ -50,8 +50,8 @@ export default defineConfig({
     {
       'flex-center': 'flex justify-center items-center',
       'card': 'bg-white rounded-16rpx shadow-sm border border-gray-100',
-      'btn-primary': 'bg-primary text-white rounded-12rpx px-32rpx py-16rpx font-500 text-28rpx active:opacity-80 transition-opacity',
-      'btn-ghost': 'bg-transparent text-primary border border-primary rounded-12rpx px-32rpx py-16rpx font-500 text-28rpx active:bg-primary/5',
+      'btn-primary': 'bg-primary text-white rounded-12rpx px-32rpx py-16rpx font-500 text-28rpx active:opacity-70 transition-opacity',
+      'btn-ghost': 'bg-transparent text-primary border border-primary rounded-12rpx px-32rpx py-16rpx font-500 text-28rpx active:opacity-70 transition-opacity',
       'text-title': 'text-36rpx font-600 text-gray-900',
       'text-body': 'text-28rpx font-400 text-gray-700',
       'text-caption': 'text-24rpx font-400 text-gray-500',

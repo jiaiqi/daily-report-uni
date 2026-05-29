@@ -240,7 +240,7 @@ onShow(() => {
 
     <!-- FAB -->
     <view
-      class="fixed bottom-120rpx right-lg w-100rpx h-100rpx rounded-full bg-primary shadow-lg flex-center active:scale-90 transition-transform z-50"
+      class="fixed bottom-120rpx right-lg w-100rpx h-100rpx rounded-full bg-primary shadow-lg flex-center active:opacity-70 transition-opacity z-50"
       @tap="goWrite"
     >
       <view class="i-carbon-add text-48rpx text-white" />

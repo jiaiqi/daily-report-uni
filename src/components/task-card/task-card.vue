@@ -57,7 +57,7 @@ const taskTypeIcon = computed(() => {
 
 <template>
   <view
-    class="bg-white rounded-16rpx px-lg py-lg mb-md border border-gray-100 shadow-sm active:shadow-md active:scale-[0.99] transition-all duration-150"
+    class="bg-white rounded-16rpx px-lg py-lg mb-md border border-gray-100 shadow-sm active:opacity-70 transition-opacity"
     @tap="emit('click', task)"
   >
     <!-- top row: task name + actions -->

@@ -169,7 +169,7 @@ function goBack() {
 </script>
 
 <template>
-  <view class="min-h-screen bg-gray-50 pb-safe">
+  <view class="min-h-screen bg-gray-50 pb-safe flex flex-col">
     <!-- nav -->
     <view class="bg-white border-b border-gray-100">
       <view class="page-container-narrow flex items-center pt-lg pb-md">
@@ -183,7 +183,7 @@ function goBack() {
     </view>
 
     <!-- form -->
-    <scroll-view scroll-y class="pt-lg pb-2xl" style="height: calc(100vh - 150rpx)">
+    <scroll-view scroll-y class="flex-1 pt-lg pb-2xl">
       <view class="page-container-narrow">
       <!-- task name -->
       <view class="mb-lg">
