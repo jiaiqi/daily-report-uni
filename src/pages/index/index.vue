@@ -24,7 +24,7 @@ async function loadData() {
   loading.value = true
   try {
     const res = await queryDailyList({
-      dateCondition: '今天',
+      dateCondition: '本周',
       executorName: authStore.getCurrentUserName(),
       pageSize: 50,
     })
@@ -74,7 +74,7 @@ onShow(() => {
       </view>
       <view
         v-else
-        class="flex items-center gap-sm btn-ghost px-md !py-8rpx !rounded-full"
+        class="flex items-center gap-sm btn-ghost px-lg !py-16rpx !rounded-full"
         @tap="handleLogin"
       >
         <view class="i-carbon-login text-28rpx" />
@@ -157,5 +157,12 @@ onShow(() => {
     >
       <view class="i-carbon-add text-48rpx text-white" />
     </view>
+
+    <!-- login dialog -->
+    <login-dialog
+      :visible="authStore.loginDialogVisible"
+      @update:visible="authStore.hideLoginDialog()"
+      @success="authStore.hideLoginDialog()"
+    />
   </view>
 </template>

@@ -39,9 +39,19 @@ export interface LoginResponse {
     user_real_name?: string
     user_no?: string
     username?: string
+    otherTenantInfos?: TenantInfo[]
     [key: string]: any
   }
-  otherTenants?: Array<{ tenant_name: string; tenant_id: string }>
+  otherTenants?: TenantInfo[]
+}
+
+export interface TenantInfo {
+  tenant_no?: string
+  tenant_id?: string
+  tenant_name: string
+  application?: string
+  application_name?: string
+  tenant_app_name?: string
 }
 
 export interface OperateResponse {

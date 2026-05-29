@@ -205,5 +205,12 @@ onShow(() => {
         </view>
       </view>
     </template>
+
+    <!-- login dialog -->
+    <login-dialog
+      :visible="authStore.loginDialogVisible"
+      @update:visible="authStore.hideLoginDialog()"
+      @success="authStore.hideLoginDialog()"
+    />
   </view>
 </template>

@@ -8,6 +8,10 @@ defineProps<{
 const emit = defineEmits<{
   (e: 'action'): void
 }>()
+
+function handleAction() {
+  emit('action')
+}
 </script>
 
 <template>
@@ -18,8 +22,8 @@ const emit = defineEmits<{
     <text class="text-28rpx text-gray-400 text-center">{{ title }}</text>
     <view
       v-if="actionText"
-      class="btn-primary mt-xl px-2xl"
-      @tap="emit('action')"
+      class="btn-primary mt-xl px-2xl min-h-88rpx flex-center"
+      @tap="handleAction"
     >
       {{ actionText }}
     </view>

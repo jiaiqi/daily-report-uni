@@ -6,6 +6,7 @@ interface UserInfo {
   user_real_name?: string
   user_no?: string
   username?: string
+  otherTenantInfos?: Array<{ tenant_no?: string; tenant_id?: string; tenant_name: string; application?: string; application_name?: string }>
   [key: string]: any
 }
 
@@ -59,12 +60,11 @@ export const useAuthStore = defineStore('auth', () => {
     ticket.value = res.ticket
     userInfo.value = res.userInfo
 
+    uni.setStorageSync('login_user_info', JSON.stringify(res.userInfo))
+    uni.setStorageSync('bx_auth_ticket_session', res.ticket)
     if (rememberMe) {
       uni.setStorageSync('bx_auth_ticket', res.ticket)
-      uni.setStorageSync('login_user_info', JSON.stringify(res.userInfo))
     }
-    uni.setStorageSync('bx_auth_ticket_session', res.ticket)
-    isLoggedIn
   }
 
   function showLoginDialog() {

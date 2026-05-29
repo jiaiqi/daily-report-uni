@@ -1,4 +1,4 @@
-import type { TaskRecord, DailyQueryParams, DailyQueryResponse, LoginResponse, OperateResponse } from './types'
+import type { TaskRecord, DailyQueryParams, DailyQueryResponse, LoginResponse, OperateResponse, TenantInfo } from './types'
 
 const BASE = 'https://api.100xsys.cn'
 
@@ -70,7 +70,29 @@ export async function login(username: string, password: string): Promise<LoginRe
       })),
     }
   }
-  const msg = res.response?.[0]?.message || res.message || 'Login failed'
+  const msg = res.resultMessage || res.response?.[0]?.message || res.message || 'Login failed'
+  throw new Error(msg)
+}
+
+export async function switchTenant(tenant: TenantInfo): Promise<LoginResponse> {
+  const body = [{
+    serviceName: 'srvuser_app_tenant_swh_login',
+    data: [{
+      tenant_no: tenant.tenant_no || tenant.tenant_id,
+      tenant_name: tenant.tenant_name,
+      application: tenant.application,
+    }],
+  }]
+  const res: any = await request('/sso/operate/srvuser_app_tenant_swh_login', body)
+  if (res.state === 'SUCCESS' && res.response && res.response[0]) {
+    const respData = res.response[0].response
+    return {
+      ticket: respData.bx_auth_ticket || respData.ticket,
+      userInfo: respData.login_user_info || respData.userInfo,
+      otherTenants: respData.otherTenantInfos || respData.otherTenants,
+    }
+  }
+  const msg = res.resultMessage || res.response?.[0]?.message || res.message || 'Switch tenant failed'
   throw new Error(msg)
 }
 
@@ -92,7 +114,8 @@ export async function queryDailyList(params: DailyQueryParams): Promise<DailyQue
     condition,
     page: { rownumber: pageSize, pageNo },
     use_type: 'list',
-    order: [{ colName: 'execute_date', orderType: 'desc' }],
+    vpage_no: getTicket() || '',
+    order: [],
   }
   const res: any = await request('/oa/select/srvoa_project_task_plan_select', body)
   return {

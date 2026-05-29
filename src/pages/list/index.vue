@@ -9,7 +9,7 @@ import type { TaskRecord } from '@/api/types'
 const authStore = useAuthStore()
 const tasks = ref<TaskRecord[]>([])
 const loading = ref(true)
-const currentFilter = ref('今天')
+const currentFilter = ref('本周')
 const currentPage = ref(1)
 const total = ref(0)
 const pageSize = 30
@@ -182,5 +182,12 @@ onShow(() => {
         title="暂无日报记录"
       />
     </template>
+
+    <!-- login dialog -->
+    <login-dialog
+      :visible="authStore.loginDialogVisible"
+      @update:visible="authStore.hideLoginDialog()"
+      @success="authStore.hideLoginDialog()"
+    />
   </view>
 </template>
