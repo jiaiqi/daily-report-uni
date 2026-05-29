@@ -3,7 +3,7 @@ import { useAuthStore } from '@/store/auth'
 import { stringifyQuery } from './tools/queryString'
 
 // 百想OA API 基准地址
-const baseUrl = 'https://api.100xsys.cn'
+const baseUrl = import.meta.env.VITE_SERVER_BASEURL || 'https://api.100xsys.cn'
 
 // 拦截器配置
 const httpInterceptor = {

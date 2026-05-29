@@ -1,21 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
-import { queryDailyList } from '@/api/daily'
+import { deleteDaily, queryDailyList } from '@/api/daily'
 import { DATE_FILTERS } from '@/utils/constants'
 import { formatDate } from '@/utils/helpers'
 import type { TaskRecord } from '@/api/types'
 
 const authStore = useAuthStore()
 const tasks = ref<TaskRecord[]>([])
-const loading = ref(true)
 const currentFilter = ref('本周')
-const currentPage = ref(1)
 const total = ref(0)
 const pageSize = 30
 const expandedIds = ref<Set<number>>(new Set())
-
-const hasMore = computed(() => tasks.value.length < total.value)
+const paging = ref<any>(null)
 
 const totalWorkload = computed(() =>
   tasks.value.reduce((sum, t) => sum + (t.actual_workload || t.plan_workload || 0), 0),
@@ -33,43 +30,41 @@ const groupedTasks = computed(() => {
   return Object.values(groups).sort((a, b) => b.date.localeCompare(a.date))
 })
 
-async function loadData(reset = false) {
-  if (reset) {
-    currentPage.value = 1
-    tasks.value = []
+async function loadData(pageNo: number = 1) {
+  if (!authStore.isLoggedIn) {
+    paging.value?.complete(false)
+    return
   }
-  loading.value = true
   try {
     const res = await queryDailyList({
       dateCondition: currentFilter.value,
       executorName: authStore.getCurrentUserName(),
-      pageNo: currentPage.value,
+      pageNo,
       pageSize,
     })
-    if (reset) {
+    total.value = res.total
+    if (pageNo === 1) {
       tasks.value = res.list
     }
     else {
       tasks.value = [...tasks.value, ...res.list]
     }
-    total.value = res.total
+    paging.value?.complete(res.list)
   }
   catch (e) {
     console.error('Load list failed:', e)
+    paging.value?.complete(false)
   }
-  finally {
-    loading.value = false
-  }
+}
+
+function onQuery(pageNo: number) {
+  loadData(pageNo)
 }
 
 function changeFilter(value: string) {
   currentFilter.value = value
-  loadData(true)
-}
-
-async function loadMore() {
-  currentPage.value++
-  await loadData()
+  tasks.value = []
+  paging.value?.refresh()
 }
 
 function toggleExpand(id: number) {
@@ -87,12 +82,31 @@ function goEdit(task: TaskRecord) {
   uni.navigateTo({ url: `/pages/write/index?id=${task.id}` })
 }
 
+async function handleDelete(task: TaskRecord) {
+  uni.showModal({
+    title: '确认删除',
+    content: `确定要删除「${task.task_name}」吗？`,
+    confirmColor: '#DC2626',
+    success: async (res) => {
+      if (res.confirm) {
+        try {
+          await deleteDaily(task.id!)
+          uni.showToast({ title: '删除成功', icon: 'success' })
+          paging.value?.refresh()
+        }
+        catch (e: any) {
+          if (e.message !== 'LOGIN_EXPIRED') {
+            uni.showToast({ title: e.message || '删除失败', icon: 'none' })
+          }
+        }
+      }
+    },
+  })
+}
+
 onShow(() => {
-  if (authStore.isLoggedIn) {
-    loadData(true)
-  }
-  else {
-    loading.value = false
+  if (paging.value) {
+    paging.value?.refresh()
   }
 })
 </script>
@@ -106,43 +120,49 @@ onShow(() => {
       </view>
     </view>
 
-    <view class="page-container">
-      <!-- date filter pills -->
-      <scroll-view scroll-x class="pt-lg pb-sm whitespace-nowrap">
-        <view class="flex gap-sm">
-          <view
-            v-for="f in DATE_FILTERS"
-            :key="f.value"
-            class="pill inline-block"
-            :class="currentFilter === f.value ? 'pill-active' : 'pill-inactive'"
-            @tap="changeFilter(f.value)"
-          >
-            {{ f.label }}
+    <z-paging
+      ref="paging"
+      class="page-container"
+      :auto-show-back-to-top="true"
+      refresher-enabled
+      @query="onQuery"
+    >
+      <!-- top area: filters + summary -->
+      <template #top>
+        <!-- date filter pills -->
+        <scroll-view scroll-x class="pt-lg pb-sm whitespace-nowrap">
+          <view class="flex gap-sm">
+            <view
+              v-for="f in DATE_FILTERS"
+              :key="f.value"
+              class="pill inline-block"
+              :class="currentFilter === f.value ? 'pill-active' : 'pill-inactive'"
+              @tap="changeFilter(f.value)"
+            >
+              {{ f.label }}
+            </view>
           </view>
-        </view>
-      </scroll-view>
+        </scroll-view>
 
-      <!-- summary -->
-      <view class="flex items-center justify-between mt-md mb-lg px-md py-sm bg-white rounded-12rpx border border-gray-100">
-        <text class="text-26rpx text-gray-500">共 {{ total }} 条</text>
-        <text class="text-26rpx text-gray-700 font-500">{{ totalWorkload.toFixed(1) }}h</text>
-      </view>
+        <!-- summary -->
+        <view class="flex items-center justify-between mt-md mb-lg px-md py-sm bg-white rounded-12rpx border border-gray-100">
+          <text class="text-26rpx text-gray-500">共 {{ total }} 条</text>
+          <text class="text-26rpx text-gray-700 font-500">{{ totalWorkload.toFixed(1) }}h</text>
+        </view>
+
+        <!-- not logged in -->
+        <empty-state
+          v-if="!authStore.isLoggedIn"
+          title="请先登录查看日报列表"
+          action-text="去登录"
+          @action="authStore.showLoginDialog()"
+        />
+      </template>
 
       <!-- not logged in -->
-      <empty-state
-        v-if="!authStore.isLoggedIn"
-        title="请先登录查看日报列表"
-        action-text="去登录"
-        @action="authStore.showLoginDialog()"
-      />
-
-      <!-- loading -->
-      <view v-else-if="loading && tasks.length === 0" class="flex flex-col gap-md">
-        <view v-for="i in 3" :key="i" class="card px-lg py-md animate-pulse">
-          <view class="h-32rpx bg-gray-200 rounded w-2/3 mb-sm" />
-          <view class="h-24rpx bg-gray-100 rounded w-1/2" />
-        </view>
-      </view>
+      <template v-if="!authStore.isLoggedIn">
+        <view />
+      </template>
 
       <!-- grouped list -->
       <template v-else>
@@ -168,24 +188,16 @@ onShow(() => {
             :show-desc="expandedIds.has(task.id!)"
             @click="toggleExpand(task.id!)"
             @edit="goEdit(task)"
+            @delete="handleDelete(task)"
           />
         </view>
 
-        <!-- load more -->
-        <view
-          v-if="hasMore"
-          class="mb-xl py-md text-center btn-ghost rounded-12rpx"
-          @tap="loadMore"
-        >
-          {{ loading ? '加载中...' : '加载更多' }}
-        </view>
-
         <empty-state
-          v-if="tasks.length === 0 && !loading"
+          v-if="tasks.length === 0"
           title="暂无日报记录"
         />
       </template>
-    </view>
+    </z-paging>
 
     <!-- login dialog -->
     <login-dialog

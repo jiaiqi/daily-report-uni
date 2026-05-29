@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   (e: 'click', task: TaskRecord): void
   (e: 'edit', task: TaskRecord): void
+  (e: 'delete', task: TaskRecord): void
 }>()
 
 const statusDotClass = computed(() => {
@@ -59,11 +60,16 @@ const workload = computed(() => {
       <view class="flex-1 min-w-0">
         <view class="flex items-center justify-between">
           <text class="text-30rpx font-500 text-gray-900 truncate">{{ task.task_name }}</text>
-          <view
-            v-if="showActions"
-            class="i-carbon-edit text-32rpx text-gray-400 active:text-primary ml-sm w-60rpx h-60rpx flex-center flex-shrink-0"
-            @tap.stop="emit('edit', task)"
-          />
+          <view v-if="showActions" class="flex items-center flex-shrink-0">
+            <view
+              class="i-carbon-edit text-32rpx text-gray-400 active:text-primary w-60rpx h-60rpx flex-center"
+              @tap.stop="emit('edit', task)"
+            />
+            <view
+              class="i-carbon-trash-can text-32rpx text-gray-400 active:text-danger w-60rpx h-60rpx flex-center"
+              @tap.stop="emit('delete', task)"
+            />
+          </view>
         </view>
         <view class="flex items-center gap-sm mt-8rpx">
           <text v-if="task.project_name" class="text-24rpx text-gray-500">{{ task.project_name }}</text>

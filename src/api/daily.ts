@@ -139,6 +139,18 @@ export async function updateDaily(id: number, updateData: Partial<TaskRecord>): 
   }
 }
 
+export async function deleteDaily(id: number): Promise<void> {
+  const body = [{
+    serviceName: 'srvoa_project_task_plan_delete',
+    condition: [{ colName: 'id', ruleType: 'eq', value: id }],
+  }]
+  const result: any = await http({ url: '/oa/operate/srvoa_project_task_plan_delete', method: 'POST', data: body })
+  checkAuth(result)
+  if (result.state === 'FAILURE') {
+    throw new Error(result.resultMessage || 'Delete failed')
+  }
+}
+
 export async function queryStatsData(dateCondition: string, executorName: string): Promise<TaskRecord[]> {
   const res = await queryDailyList({ dateCondition, executorName, pageNo: 1, pageSize: 500 })
   return res.list
