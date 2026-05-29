@@ -42,6 +42,10 @@ function goWrite() {
   uni.navigateTo({ url: '/pages/write/index' })
 }
 
+function goDetail(task: any) {
+  uni.navigateTo({ url: `/pages/detail/index?id=${task.id}` })
+}
+
 function goEdit(task: any) {
   uni.navigateTo({ url: `/pages/write/index?id=${task.id}` })
 }
@@ -183,7 +187,7 @@ onShow(() => {
             v-for="task in tasks"
             :key="task.id"
             :task="task"
-            @click="goEdit(task)"
+            @click="goDetail(task)"
             @edit="goEdit(task)"
             @delete="handleDelete(task)"
           />

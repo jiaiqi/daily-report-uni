@@ -96,6 +96,10 @@ function toggleExpand(id: number) {
   expandedIds.value = newSet
 }
 
+function goDetail(task: TaskRecord) {
+  uni.navigateTo({ url: `/pages/detail/index?id=${task.id}` })
+}
+
 function goEdit(task: TaskRecord) {
   uni.navigateTo({ url: `/pages/write/index?id=${task.id}` })
 }
@@ -255,10 +259,9 @@ onShow(() => {
               v-for="(task, taskIdx) in group.tasks"
               :key="task.id"
               :task="task"
-              :show-desc="expandedIds.has(task.id!)"
               class="fade-in"
               :style="{ animationDelay: `${groupIdx * 50 + taskIdx * 30}ms` }"
-              @click="toggleExpand(task.id!)"
+              @click="goDetail(task)"
               @edit="goEdit(task)"
               @delete="handleDelete(task)"
             />
