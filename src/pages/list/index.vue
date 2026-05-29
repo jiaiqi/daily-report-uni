@@ -141,7 +141,7 @@ onShow(() => {
   <view class="min-h-screen pb-safe" style="background: linear-gradient(180deg, #2563EB 0%, #EFF6FF 40%, #F8FAFC 40%);">
     <!-- nav -->
     <view class="page-container">
-      <view class="flex items-center justify-between pt-lg pb-32rpx">
+      <view class="flex items-center justify-between pt-lg pb-md">
         <text class="text-40rpx font-700 text-white">日报列表</text>
         <view v-if="authStore.isLoggedIn" class="flex items-center gap-sm">
           <text class="text-26rpx text-white/80">{{ authStore.getCurrentUserName() }}</text>

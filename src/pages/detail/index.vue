@@ -100,7 +100,7 @@ onLoad((query: any) => {
       <!-- task detail -->
       <template v-else-if="task">
         <!-- status header -->
-        <view class="bg-white rounded-24rpx px-xl py-xl mb-lg shadow-sm border border-gray-100">
+        <view class="bg-white rounded-16rpx px-xl py-xl mb-lg shadow-sm border border-gray-100">
           <view class="flex items-center justify-between mb-lg">
             <text :class="getStatus(task.task_state).badge" class="text-24rpx">
               {{ getStatus(task.task_state).label }}
@@ -115,7 +115,7 @@ onLoad((query: any) => {
         </view>
 
         <!-- info card -->
-        <view class="bg-white rounded-24rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
+        <view class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
           <text class="text-30rpx font-600 text-gray-900 block mb-lg">基本信息</text>
 
           <view class="flex items-center py-md border-b border-gray-50">
@@ -141,13 +141,13 @@ onLoad((query: any) => {
         </view>
 
         <!-- task description -->
-        <view v-if="task.task_desc" class="bg-white rounded-24rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
+        <view v-if="task.task_desc" class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
           <text class="text-30rpx font-600 text-gray-900 block mb-lg">任务描述</text>
           <view class="text-26rpx text-gray-700 leading-relaxed" style="white-space: pre-wrap;">{{ task.task_desc }}</view>
         </view>
 
         <!-- finish description -->
-        <view v-if="task.finish_desc" class="bg-white rounded-24rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
+        <view v-if="task.finish_desc" class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
           <text class="text-30rpx font-600 text-gray-900 block mb-lg">完成描述</text>
           <view class="text-26rpx text-gray-700 leading-relaxed" style="white-space: pre-wrap;">{{ task.finish_desc }}</view>
         </view>

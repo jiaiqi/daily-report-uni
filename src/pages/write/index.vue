@@ -187,20 +187,20 @@ function goBack() {
       <view class="page-container-narrow">
       <!-- task name -->
       <view class="mb-lg">
-        <text class="text-28rpx font-500 text-gray-700 mb-sm block">任务名称 *</text>
+        <text class="text-26rpx font-500 text-gray-700 mb-sm block">任务名称 *</text>
         <input
           v-model="form.task_name"
           class="input-field"
           placeholder="输入任务名称"
           maxlength="200"
         />
-        <text v-if="errors.task_name" class="text-22rpx text-danger mt-8rpx">{{ errors.task_name }}</text>
+        <text v-if="errors.task_name" class="text-24rpx text-danger mt-8rpx">{{ errors.task_name }}</text>
       </view>
 
       <!-- row: date + project -->
       <view class="flex gap-md mb-lg">
         <view class="flex-1">
-          <text class="text-28rpx font-500 text-gray-700 mb-sm block">执行日期</text>
+          <text class="text-26rpx font-500 text-gray-700 mb-sm block">执行日期</text>
           <picker mode="date" :value="form.execute_date" @change="(e: any) => form.execute_date = e.detail.value">
             <view class="input-field flex items-center">
               <view class="i-carbon-calendar text-28rpx text-gray-400 mr-sm" />
@@ -209,7 +209,7 @@ function goBack() {
           </picker>
         </view>
         <view class="flex-1">
-          <text class="text-28rpx font-500 text-gray-700 mb-sm block">项目名称</text>
+          <text class="text-26rpx font-500 text-gray-700 mb-sm block">项目名称</text>
           <input
             v-model="form.project_name"
             class="input-field"
@@ -221,7 +221,7 @@ function goBack() {
       <!-- row: type + workload -->
       <view class="flex gap-md mb-lg">
         <view class="flex-1">
-          <text class="text-28rpx font-500 text-gray-700 mb-sm block">任务类型</text>
+          <text class="text-26rpx font-500 text-gray-700 mb-sm block">任务类型</text>
           <picker :value="TASK_TYPES.indexOf(form.task_type as any)" :range="TASK_TYPES" @change="(e: any) => form.task_type = TASK_TYPES[e.detail.value]">
             <view class="input-field flex items-center justify-between">
               <text>{{ form.task_type }}</text>
@@ -230,7 +230,7 @@ function goBack() {
           </picker>
         </view>
         <view class="flex-1">
-          <text class="text-28rpx font-500 text-gray-700 mb-sm block">计划工时 (h)</text>
+          <text class="text-26rpx font-500 text-gray-700 mb-sm block">计划工时 (h)</text>
           <input
             v-model="form.plan_workload"
             class="input-field"
@@ -241,7 +241,7 @@ function goBack() {
 
       <!-- task desc -->
       <view class="mb-lg">
-        <text class="text-28rpx font-500 text-gray-700 mb-sm block">任务描述</text>
+        <text class="text-26rpx font-500 text-gray-700 mb-sm block">任务描述</text>
         <textarea
           v-model="form.task_desc"
           class="input-field h-200rpx"
@@ -251,7 +251,7 @@ function goBack() {
 
       <!-- task state -->
       <view class="mb-lg">
-        <text class="text-28rpx font-500 text-gray-700 mb-sm block">任务状态 *</text>
+        <text class="text-26rpx font-500 text-gray-700 mb-sm block">任务状态 *</text>
         <view class="flex bg-gray-100 rounded-12rpx p-4rpx">
           <view
             v-for="s in TASK_STATES"
@@ -268,16 +268,16 @@ function goBack() {
       <!-- conditional: done fields -->
       <template v-if="form.task_state === '完成'">
         <view class="mb-lg">
-          <text class="text-28rpx font-500 text-gray-700 mb-sm block">实际工时 (h) *</text>
+          <text class="text-26rpx font-500 text-gray-700 mb-sm block">实际工时 (h) *</text>
           <input
             v-model="form.actual_workload"
             class="input-field"
             type="digit"
           />
-          <text v-if="errors.actual_workload" class="text-22rpx text-danger mt-8rpx">{{ errors.actual_workload }}</text>
+          <text v-if="errors.actual_workload" class="text-24rpx text-danger mt-8rpx">{{ errors.actual_workload }}</text>
         </view>
         <view class="mb-lg">
-          <text class="text-28rpx font-500 text-gray-700 mb-sm block">完成描述</text>
+          <text class="text-26rpx font-500 text-gray-700 mb-sm block">完成描述</text>
           <textarea
             v-model="form.finish_desc"
             class="input-field h-150rpx"
@@ -288,7 +288,7 @@ function goBack() {
 
       <!-- confirm user -->
       <view class="mb-lg">
-        <text class="text-28rpx font-500 text-gray-700 mb-sm block">确认人</text>
+        <text class="text-26rpx font-500 text-gray-700 mb-sm block">确认人</text>
         <input
           v-model="form.confirm_user_name"
           class="input-field"
