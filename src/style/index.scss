@@ -21,8 +21,8 @@ page {
 
 /* Focus visible */
 *:focus-visible {
-  outline: none;
-  ring: 2px solid #2563EB;
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
 }
 
 /* ===== Responsive Layout ===== */

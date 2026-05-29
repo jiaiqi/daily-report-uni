@@ -21,6 +21,7 @@ const pendingCount = computed(() => tasks.value.filter((t) => t.task_state === '
 
 async function loadData(pageNo: number = 1) {
   if (!authStore.isLoggedIn) {
+    loading.value = false
     paging.value?.complete(false)
     return
   }
@@ -33,12 +34,14 @@ async function loadData(pageNo: number = 1) {
       pageSize: 50,
     })
     tasks.value = res.list
+    loading.value = false
     paging.value?.complete(res.list)
   }
   catch (e: any) {
     if (e.message !== 'LOGIN_EXPIRED') {
       errorMsg.value = e.message || '加载失败'
     }
+    loading.value = false
     paging.value?.complete(false)
   }
 }

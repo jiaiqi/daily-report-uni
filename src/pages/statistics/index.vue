@@ -164,8 +164,8 @@ onShow(() => {
           重新加载
         </view>
       </view>
-      </view>
 
+      <!-- charts (only when data loaded) -->
       <template v-else>
         <!-- task type distribution -->
         <view class="mt-xl">
