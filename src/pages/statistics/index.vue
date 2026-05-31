@@ -213,7 +213,7 @@ onShow(() => {
       </view>
 
       <!-- charts (only when data loaded) -->
-      <template v-else>
+      <template v-else-if="data.length > 0">
         <!-- P1-2: 任务类型分布 ring 图 -->
         <view class="mt-xl">
           <text class="section-title block">任务类型分布</text>
@@ -279,6 +279,13 @@ onShow(() => {
           </view>
         </view>
       </template>
+
+      <!-- 空状态：有登录但无数据 -->
+      <empty-state
+        v-else
+        icon="i-carbon-chart-bar"
+        title="暂无统计数据"
+      />
     </view>
   </view>
 </template>

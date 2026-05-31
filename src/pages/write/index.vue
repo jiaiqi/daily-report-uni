@@ -312,7 +312,8 @@ function goBack() {
     </view>
 
     <!-- form -->
-    <scroll-view scroll-y class="flex-1 pt-lg pb-2xl">
+    <skeleton-card v-if="loading" type="card" :count="3" class="page-container-narrow pt-lg" />
+    <scroll-view v-else scroll-y class="flex-1 pt-lg pb-2xl">
       <view class="page-container-narrow">
       <!-- task name -->
       <view class="mb-lg">

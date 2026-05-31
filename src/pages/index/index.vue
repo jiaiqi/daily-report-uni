@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { deleteDaily, queryDailyList } from '@/api/daily'
 import { handleError } from '@/utils/errorHandler'
-import { formatDate, getTodayStr } from '@/utils/helpers'
+import { formatDate, getTodayStr, getWeekDayStr } from '@/utils/helpers'
 import { useWorkloadGoal } from '@/composables/useWorkloadGoal'
 
 import type { TaskRecord } from '@/api/types'
@@ -23,6 +23,8 @@ const totalWorkload = computed(() =>
 )
 const doneCount = computed(() => tasks.value.filter((t) => t.task_state === '完成').length)
 const doingCount = computed(() => tasks.value.filter((t) => t.task_state === '进行中').length)
+const pendingCount = computed(() => tasks.value.filter((t) => t.task_state === '待接收').length)
+const todayWeekday = computed(() => getWeekDayStr(today))
 
 // 监听工时变化，更新进度
 const workloadForProgress = computed(() => totalWorkload.value)
@@ -162,12 +164,12 @@ onShow(() => {
 
         <!-- banner -->
         <view class="mt-lg bg-gradient-to-br from-primary to-primary-dark rounded-24rpx px-xl py-xl">
-          <text class="text-28rpx text-white/80">{{ formatDate(today) }}</text>
+          <text class="text-28rpx text-white/80">{{ formatDate(today) }} {{ todayWeekday }}</text>
           <text class="text-44rpx font-700 text-white mt-sm block">今日概览</text>
         </view>
 
         <!-- stat cards -->
-        <view class="responsive-grid-3 mt-lg">
+        <view class="grid grid-cols-4 gap-sm mt-lg">
           <stat-card
             icon="i-carbon-hourglass"
             :value="totalWorkload.toFixed(1) + 'h'"
@@ -184,6 +186,12 @@ onShow(() => {
             icon="i-carbon-circle-dash"
             :value="doingCount"
             label="进行中"
+            variant="warning"
+          />
+          <stat-card
+            icon="i-carbon-pending"
+            :value="pendingCount"
+            label="待接收"
             variant="warning"
           />
         </view>
@@ -247,9 +255,10 @@ onShow(() => {
       </view>
     </z-paging>
 
-    <!-- FAB -->
+    <!-- FAB - 底部偏上避开 tabbar -->
     <view
-      class="fixed bottom-120rpx right-lg w-100rpx h-100rpx rounded-full bg-primary shadow-lg flex-center active:opacity-70 transition-opacity z-50"
+      class="fixed right-lg w-100rpx h-100rpx rounded-full bg-primary shadow-lg flex-center active:opacity-70 transition-opacity z-50"
+      style="bottom: calc(env(safe-area-inset-bottom) + 130rpx)"
       @tap="goWrite"
     >
       <view class="i-carbon-add text-48rpx text-white" />

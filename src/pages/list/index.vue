@@ -419,6 +419,13 @@ onHide(() => {
           v-if="tasks.length === 0"
           title="暂无日报记录"
         />
+
+        <!-- 搜索无结果 -->
+        <empty-state
+          v-else-if="filteredTasks.length === 0 && searchKeyword"
+          icon="i-carbon-search"
+          title="未找到匹配的日报"
+        />
       </template>
     </z-paging>
 
