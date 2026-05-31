@@ -11,6 +11,22 @@ const authStore = useAuthStore()
 const tasks = ref<TaskRecord[]>([])
 const currentFilter = ref('本周')
 const searchKeyword = ref('')
+const debouncedKeyword = ref('')
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
+
+// 搜索防抖：300ms 后才真正触发过滤
+function onSearchInput(e: any) {
+  searchKeyword.value = e.detail?.value ?? e.target?.value ?? ''
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer)
+  searchDebounceTimer = setTimeout(() => {
+    debouncedKeyword.value = searchKeyword.value
+  }, 300)
+}
+
+function clearSearch() {
+  searchKeyword.value = ''
+  debouncedKeyword.value = ''
+}
 const errorMsg = ref('')
 const total = ref(0)
 const pageSize = 30
@@ -33,8 +49,8 @@ const totalWorkload = computed(() =>
 const doneCount = computed(() => tasks.value.filter(t => t.task_state === '完成').length)
 
 const filteredTasks = computed(() => {
-  if (!searchKeyword.value.trim()) return tasks.value
-  const kw = searchKeyword.value.trim().toLowerCase()
+  if (!debouncedKeyword.value.trim()) return tasks.value
+  const kw = debouncedKeyword.value.trim().toLowerCase()
   return tasks.value.filter(t =>
     t.task_name.toLowerCase().includes(kw)
     || (t.project_name && t.project_name.toLowerCase().includes(kw)),
@@ -273,15 +289,16 @@ onHide(() => {
           <view class="flex items-center bg-gray-50 rounded-12rpx px-md py-sm mb-lg border border-gray-100 focus-within:border-primary/40 transition-colors">
             <view class="i-carbon-search text-28rpx text-gray-400 mr-sm" />
             <input
-              v-model="searchKeyword"
+              :value="searchKeyword"
               class="flex-1 text-26rpx text-gray-900"
               placeholder="搜索任务名或项目名..."
               confirm-type="search"
+              @input="onSearchInput"
             />
             <view
               v-if="searchKeyword"
               class="w-36rpx h-36rpx rounded-full bg-gray-200 flex-center active:bg-gray-300 transition-colors ml-sm"
-              @tap="searchKeyword = ''"
+              @tap="clearSearch"
             >
               <view class="i-carbon-close text-20rpx text-gray-500" />
             </view>
@@ -425,7 +442,7 @@ onHide(() => {
 
         <!-- 搜索无结果 -->
         <empty-state
-          v-else-if="filteredTasks.length === 0 && searchKeyword"
+          v-else-if="filteredTasks.length === 0 && debouncedKeyword"
           icon="i-carbon-search"
           title="未找到匹配的日报"
         />

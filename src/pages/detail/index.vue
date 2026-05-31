@@ -14,6 +14,7 @@ const loading = ref(true)
 const statusChanging = ref(false)
 const deleting = ref(false)
 const copyFeedback = ref(false)
+const initialized = ref(false)
 
 function copyTaskName() {
   if (!task.value) return
@@ -123,6 +124,14 @@ async function changeStatus(newStatus: string) {
 onLoad((query: any) => {
   if (query?.id) {
     loadTask(Number(query.id))
+    initialized.value = true
+  }
+})
+
+// 从编辑页返回后自动刷新（跳过首次加载）
+onShow(() => {
+  if (initialized.value && task.value?.id) {
+    loadTask(task.value.id)
   }
 })
 </script>

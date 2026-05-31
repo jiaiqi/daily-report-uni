@@ -182,6 +182,18 @@ function showDraftSavingIndicator() {
   }, 1500)
 }
 
+// 任务状态切换：切到"完成"时自动填充实际工时
+function onTaskStateChange(newState: string) {
+  const oldState = form.value.task_state
+  form.value.task_state = newState
+  // 首次切到"完成"且实际工时为0时，自动填充为计划工时
+  if (newState === '完成' && oldState !== '完成' && form.value.actual_workload === 0 && form.value.plan_workload > 0) {
+    form.value.actual_workload = form.value.plan_workload
+  }
+  showDraftSavingIndicator()
+  onBlurSave()
+}
+
 function saveProjectHistory(name: string) {
   if (!name) return
   const history = projectHistory.value.filter((p) => p !== name)
@@ -285,17 +297,39 @@ async function handleSubmit() {
       await addDaily(data)
       // P1-1: 提交成功后清除草稿
       clearDraftOnSubmit()
-      stopAutoSave()
-      uni.showToast({ title: '提交成功', icon: 'success' })
-    }
+      saveProjectHistory(form.value.project_name)
 
-    saveProjectHistory(form.value.project_name)
-
-    // P2-3: 提交成功后通知列表页高亮新建卡片
-    setTimeout(() => {
+      // P2-3: 提交成功后通知列表页高亮新建卡片
       uni.$emit('daily_report_created', { task_name: form.value.task_name })
-      uni.switchTab({ url: '/pages/index/index' })
-    }, 800)
+
+      uni.showToast({ title: '提交成功', icon: 'success' })
+
+      // 清空表单准备下一条录入（保留日期、用户信息和项目名）
+      const savedDate = form.value.execute_date
+      const savedProject = form.value.project_name
+      const savedState = form.value.task_state
+      form.value = {
+        task_name: '',
+        execute_date: savedDate,
+        task_type: '开发',
+        task_state: savedState,
+        project_name: savedProject,
+        plan_workload: 2,
+        actual_workload: 0,
+        task_desc: '',
+        finish_desc: '',
+        confirm_user_name: '',
+        executor: authStore.getCurrentUserNo(),
+        rf_executor_real_name: authStore.getCurrentUserName(),
+        data_status: '业务',
+      }
+      errors.value = {}
+
+      // 延迟显示继续录入提示
+      setTimeout(() => {
+        uni.showToast({ title: '可继续录入下一条', icon: 'none', duration: 1500 })
+      }, 1200)
+    }
   }
   catch (e: any) {
     uni.showToast({ title: e.message || '提交失败', icon: 'error' })
@@ -443,7 +477,7 @@ function goBack() {
             :key="s"
             class="flex-1 py-sm text-center text-26rpx rounded-10rpx transition-all duration-200"
             :class="form.task_state === s ? 'bg-white text-primary font-500 shadow-sm' : 'text-gray-500 active:bg-gray-200'"
-            @tap="form.task_state = s"
+            @tap="onTaskStateChange(s)"
           >
             {{ s }}
           </view>
