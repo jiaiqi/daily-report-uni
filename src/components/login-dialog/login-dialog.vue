@@ -187,7 +187,7 @@ function skipTenantSelect() {
     >
       <!-- header -->
       <view class="flex items-center gap-12rpx mb-12rpx">
-        <view class="i-carbon-office-building text-40rpx text-primary" />
+        <view class="i-carbon-building text-40rpx text-primary" />
         <text class="text-36rpx font-600 text-gray-900">选择租户</text>
       </view>
       <text class="text-26rpx text-gray-500 mb-32rpx">您拥有多个租户权限，请选择要进入的租户</text>
@@ -201,7 +201,7 @@ function skipTenantSelect() {
           @tap="selectTenant(tenant)"
         >
           <view class="w-72rpx h-72rpx rounded-16rpx bg-primary flex-center flex-shrink-0">
-            <view class="i-carbon-office-building text-36rpx text-white" />
+            <view class="i-carbon-building text-36rpx text-white" />
           </view>
           <view class="flex-1 min-w-0">
             <text class="text-30rpx font-500 text-gray-900 block">{{ tenant.tenant_name || '未命名租户' }}</text>

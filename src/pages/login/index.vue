@@ -167,7 +167,7 @@ function goBack() {
       <!-- tenant selection -->
       <view v-else>
         <view class="flex items-center gap-sm mb-sm">
-          <view class="i-carbon-office-building text-36rpx text-primary" />
+          <view class="i-carbon-building text-36rpx text-primary" />
           <text class="text-32rpx font-600 text-gray-900">选择租户</text>
         </view>
         <text class="text-26rpx text-gray-500 mb-40rpx block">您拥有多个租户权限，请选择要进入的租户</text>
@@ -181,7 +181,7 @@ function goBack() {
             @tap="selectTenant(tenant)"
           >
             <view class="w-80rpx h-80rpx rounded-16rpx bg-primary flex-center flex-shrink-0">
-              <view class="i-carbon-office-building text-36rpx text-white" />
+              <view class="i-carbon-building text-36rpx text-white" />
             </view>
             <view class="flex-1 min-w-0">
               <text class="text-30rpx font-500 text-gray-900 block">{{ tenant.tenant_name || '未命名租户' }}</text>
