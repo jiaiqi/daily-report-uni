@@ -446,6 +446,11 @@ onHide(() => {
           icon="i-carbon-search"
           title="未找到匹配的日报"
         />
+
+        <!-- 底部提示 -->
+        <view v-if="tasks.length > 0 && !errorMsg" class="text-center py-xl">
+          <text class="text-22rpx text-gray-300">共 {{ total }} 条记录</text>
+        </view>
       </template>
     </z-paging>
 

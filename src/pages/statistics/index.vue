@@ -334,7 +334,13 @@ onMounted(() => {
         v-else
         icon="i-carbon-chart-bar"
         title="暂无统计数据"
-      />
+      >
+      </empty-state>
+
+      <!-- 有数据时底部增加温馨提示 -->
+      <view v-if="data.length > 0" class="mt-xl mb-xl text-center">
+        <text class="text-22rpx text-gray-300">数据仅供参考，请以实际记录为准</text>
+      </view>
     </view>
   </view>
 </template>

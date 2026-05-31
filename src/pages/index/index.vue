@@ -236,6 +236,7 @@ onShow(() => {
         <!-- not logged in -->
         <empty-state
           v-if="!authStore.isLoggedIn"
+          icon="i-carbon-locked"
           title="请先登录查看今日任务"
           action-text="立即登录"
           @action="handleLogin"

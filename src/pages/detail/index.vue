@@ -289,6 +289,17 @@ onShow(() => {
             {{ deleting ? '删除中...' : '删除' }}
           </button>
         </view>
+
+        <!-- 返回列表 -->
+        <view class="text-center mb-xl">
+          <view
+            class="inline-flex items-center gap-sm text-26rpx text-gray-400 active:text-primary transition-colors py-md px-lg"
+            @tap="goBack"
+          >
+            <view class="i-carbon-arrow-left text-24rpx" />
+            <text>返回列表</text>
+          </view>
+        </view>
       </template>
 
       <!-- not found -->

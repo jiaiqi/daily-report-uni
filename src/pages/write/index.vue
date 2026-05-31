@@ -404,8 +404,11 @@ function goBack() {
           <picker mode="date" :value="form.execute_date" @change="(e: any) => form.execute_date = e.detail.value">
             <view class="input-field flex items-center">
               <view class="i-carbon-calendar text-28rpx text-gray-400 mr-sm" />
-              <text>{{ form.execute_date }}</text>
+              <text class="flex-1">{{ form.execute_date }}</text>
               <text class="text-24rpx text-gray-400 ml-sm">{{ getWeekDayStr(form.execute_date) }}</text>
+              <view v-if="form.execute_date !== getTodayStr()" class="ml-xs px-sm py-2rpx rounded-6rpx bg-primary/10 text-20rpx text-primary active:bg-primary/20" @tap.stop="form.execute_date = getTodayStr()">
+                今天
+              </view>
             </view>
           </picker>
         </view>
