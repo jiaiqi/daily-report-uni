@@ -130,9 +130,9 @@ const taskTypeIcon = computed(() => {
           </view>
         </view>
 
-        <!-- description (expandable) -->
-        <view v-if="showDesc && task.finish_desc" class="mt-sm bg-gray-50 rounded-8rpx px-md py-sm">
-          <text class="text-24rpx text-gray-500 line-clamp-3">{{ task.finish_desc }}</text>
+        <!-- description preview -->
+        <view v-if="showDesc && (task.finish_desc || task.task_desc)" class="mt-sm bg-gray-50 rounded-8rpx px-md py-sm">
+          <text class="text-24rpx text-gray-500 line-clamp-2">{{ task.finish_desc || task.task_desc }}</text>
         </view>
       </view>
     </view>

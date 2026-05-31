@@ -36,6 +36,15 @@ const greeting = computed(() => {
   return '晚上好'
 })
 
+// 工时状态提示
+const workloadTip = computed(() => {
+  if (!authStore.isLoggedIn || totalWorkload.value === 0) return ''
+  const percent = progress.value.percent
+  if (percent >= 100) return '今日工时已达标'
+  if (percent >= 80) return '即将达标，加油'
+  return '今日还需努力'
+})
+
 async function loadData(pageNo: number = 1) {
   if (!authStore.isLoggedIn) {
     loading.value = false
@@ -172,6 +181,10 @@ onShow(() => {
             <text class="text-44rpx font-700 text-white">{{ greeting }}</text>
             <text v-if="authStore.isLoggedIn" class="text-26rpx text-white/60 pb-8rpx">{{ authStore.getCurrentUserName() }}</text>
           </view>
+          <view v-if="workloadTip" class="flex items-center gap-4rpx mt-md relative z-1">
+            <view class="w-12rpx h-12rpx rounded-full" :class="progress.percent >= 100 ? 'bg-success' : progress.percent >= 80 ? 'bg-blue-300' : 'bg-amber-300'" />
+            <text class="text-24rpx text-white/70">{{ workloadTip }}</text>
+          </view>
         </view>
 
         <!-- stat cards -->
@@ -249,6 +262,7 @@ onShow(() => {
             v-for="task in tasks"
             :key="task.id"
             :task="task"
+            show-desc
             @click="goDetail(task)"
             @edit="goEdit(task)"
             @delete="handleDelete(task)"

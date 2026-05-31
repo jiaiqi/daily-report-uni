@@ -203,7 +203,11 @@ onShow(() => {
         </view>
         <view class="flex-1">
           <text class="text-26rpx text-gray-500 block">日均工时</text>
-          <text class="text-36rpx font-700 text-gray-900">{{ avgDailyWorkload }}h</text>
+          <view class="flex items-baseline gap-sm">
+            <text class="text-36rpx font-700 text-gray-900 stat-value">{{ avgDailyWorkload }}h</text>
+            <text v-if="avgDailyWorkload >= 8" class="text-22rpx text-success">✓ 达标</text>
+            <text v-else-if="avgDailyWorkload > 0" class="text-22rpx text-warning">未达标</text>
+          </view>
         </view>
         <view class="h-48rpx w-1rpx bg-gray-100" />
         <view class="flex-1">

@@ -211,7 +211,7 @@ const lineItems = computed(() => {
           </view>
         </template>
 
-        <!-- Line fallback：数据点柱状 + 数值 -->
+        <!-- Line fallback：面积图柱状 + 数值 -->
         <template v-else-if="type === 'line'">
           <view class="flex items-end gap-xs" style="height: 200rpx;">
             <view
@@ -219,10 +219,14 @@ const lineItems = computed(() => {
               :key="idx"
               class="flex-1 flex flex-col items-center justify-end"
             >
-              <text class="text-20rpx text-gray-500 mb-4rpx">{{ item.value }}</text>
+              <text v-if="item.value > 0" class="text-18rpx text-primary font-500 mb-4rpx">{{ item.value }}</text>
               <view
-                class="w-full rounded-t-4rpx bg-primary/70"
-                :style="{ height: Math.max(item.height, 4) + '%' }"
+                class="w-full rounded-t-4rpx"
+                :style="{
+                  height: Math.max(item.height, 4) + '%',
+                  background: item.value > 0 ? 'linear-gradient(180deg, rgba(37,99,235,0.7), rgba(37,99,235,0.15))' : 'rgba(37,99,235,0.15)',
+                  borderRadius: item.value > 0 ? '6rpx 6rpx 0 0' : '0',
+                }"
               />
             </view>
           </view>

@@ -7,6 +7,7 @@ import type { TenantInfo } from '@/api/types'
 const authStore = useAuthStore()
 const username = ref(authStore.rememberUsername || '')
 const password = ref('')
+const showPassword = ref(false)
 const rememberMe = ref(true)
 const loading = ref(false)
 const errorMsg = ref('')
@@ -133,11 +134,18 @@ function goBack() {
             <input
               v-model="password"
               class="flex-1 h-88rpx text-28rpx"
-              type="text"
-              password
+              :type="showPassword ? 'text' : 'text'"
+              :password="!showPassword"
               placeholder="请输入密码"
               @confirm="handleLogin"
             />
+            <view
+              class="w-56rpx h-56rpx flex-center rounded-full active:bg-gray-100 transition-colors"
+              @tap="showPassword = !showPassword"
+            >
+              <view v-if="showPassword" class="i-carbon-view text-28rpx text-gray-500" />
+              <view v-else class="i-carbon-view-off text-28rpx text-gray-400" />
+            </view>
           </view>
         </view>
 

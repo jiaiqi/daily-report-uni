@@ -13,6 +13,18 @@ const task = ref<TaskRecord | null>(null)
 const loading = ref(true)
 const statusChanging = ref(false)
 const deleting = ref(false)
+const copyFeedback = ref(false)
+
+function copyTaskName() {
+  if (!task.value) return
+  uni.setClipboardData({
+    data: task.value.task_name,
+    success: () => {
+      copyFeedback.value = true
+      setTimeout(() => { copyFeedback.value = false }, 2000)
+    },
+  })
+}
 
 const statusConfig: Record<string, { label: string, color: string, bg: string }> = {
   '完成': { label: '完成', color: '#0D9488', bg: 'rgba(13,148,136,0.1)' },
@@ -153,7 +165,8 @@ onLoad((query: any) => {
             </view>
             <text class="text-24rpx text-gray-400">{{ task.execute_date }} {{ getWeekDayStr(task.execute_date) }}</text>
           </view>
-          <text class="text-36rpx font-700 text-gray-900 block mb-sm">{{ task.task_name }}</text>
+          <text class="text-36rpx font-700 text-gray-900 block mb-sm" @longpress="copyTaskName">{{ task.task_name }}</text>
+          <text v-if="copyFeedback" class="text-20rpx text-success block mb-sm fade-in">已复制到剪贴板</text>
           <view v-if="task.project_name" class="flex items-center gap-sm mt-md">
             <view class="i-carbon-folder text-24rpx text-gray-400" />
             <text class="text-26rpx text-gray-600">{{ task.project_name }}</text>
@@ -185,10 +198,14 @@ onLoad((query: any) => {
             <view class="ml-160rpx">
               <view class="h-12rpx bg-gray-100 rounded-full overflow-hidden">
                 <view
-                  class="h-full rounded-full transition-all"
+                  class="h-full rounded-full transition-all duration-700"
                   :style="{
                     width: Math.min((task.actual_workload / Math.max(task.plan_workload, 0.5)) * 100, 100) + '%',
-                    backgroundColor: task.actual_workload > task.plan_workload ? '#DC2626' : task.actual_workload >= task.plan_workload ? '#0D9488' : '#D97706'
+                    background: task.actual_workload > task.plan_workload
+                      ? 'linear-gradient(90deg, #FCA5A5, #DC2626)'
+                      : task.actual_workload >= task.plan_workload
+                        ? 'linear-gradient(90deg, #5EEAD4, #0D9488)'
+                        : 'linear-gradient(90deg, #FDE68A, #D97706)'
                   }"
                 />
               </view>

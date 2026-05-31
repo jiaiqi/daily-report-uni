@@ -72,7 +72,7 @@ function onBlur(e: any) {
 <template>
   <view class="flex items-center gap-sm">
     <view
-      class="w-56rpx h-56rpx rounded-12rpx flex-center transition-colors"
+      class="w-56rpx h-56rpx rounded-12rpx flex-center transition-all duration-150 active:scale-90"
       :class="canDecrease ? 'bg-gray-100 active:bg-gray-200' : 'bg-gray-50'"
       @tap="decrease"
     >
@@ -87,14 +87,14 @@ function onBlur(e: any) {
     <input
       :value="displayValue"
       type="digit"
-      class="w-100rpx h-56rpx text-center text-28rpx font-500 text-gray-900 bg-gray-50 rounded-12rpx border border-gray-200"
+      class="w-100rpx h-56rpx text-center text-28rpx font-500 text-gray-900 bg-gray-50 rounded-12rpx border border-gray-200 focus:border-primary/40 transition-colors"
       :disabled="disabled"
       @input="onInput"
       @blur="onBlur"
     />
 
     <view
-      class="w-56rpx h-56rpx rounded-12rpx flex-center transition-colors"
+      class="w-56rpx h-56rpx rounded-12rpx flex-center transition-all duration-150 active:scale-90"
       :class="canIncrease ? 'bg-gray-100 active:bg-gray-200' : 'bg-gray-50'"
       @tap="increase"
     >

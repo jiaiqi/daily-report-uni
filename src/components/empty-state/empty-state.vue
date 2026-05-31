@@ -16,7 +16,7 @@ function handleAction() {
 
 <template>
   <view class="flex flex-col items-center py-2xl px-xl">
-    <view class="w-120rpx h-120rpx rounded-full bg-gray-100 flex-center mb-lg">
+    <view class="w-120rpx h-120rpx rounded-full bg-gray-100 flex-center mb-lg empty-icon-float">
       <view :class="[icon || 'i-carbon-document-blank', 'text-60rpx text-gray-300']" />
     </view>
     <text class="text-28rpx text-gray-400 text-center">{{ title }}</text>

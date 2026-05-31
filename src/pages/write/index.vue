@@ -349,7 +349,10 @@ function goBack() {
       <view class="page-container-narrow">
       <!-- task name -->
       <view class="mb-lg">
-        <text class="text-26rpx font-500 text-gray-700 mb-sm block">任务名称 *</text>
+        <view class="flex items-center justify-between mb-sm">
+          <text class="text-26rpx font-500 text-gray-700">任务名称 *</text>
+          <text class="text-22rpx" :class="form.task_name.length > 180 ? 'text-danger' : 'text-gray-300'">{{ form.task_name.length }}/200</text>
+        </view>
         <input
           v-model="form.task_name"
           class="input-field"
@@ -419,7 +422,10 @@ function goBack() {
 
       <!-- task desc -->
       <view class="mb-lg">
-        <text class="text-26rpx font-500 text-gray-700 mb-sm block">任务描述</text>
+        <view class="flex items-center justify-between mb-sm">
+          <text class="text-26rpx font-500 text-gray-700">任务描述</text>
+          <text class="text-22rpx text-gray-300">{{ form.task_desc.length }}字</text>
+        </view>
         <textarea
           v-model="form.task_desc"
           class="input-field h-200rpx"
@@ -453,7 +459,10 @@ function goBack() {
           <text v-if="errors.actual_workload" class="text-24rpx text-danger mt-8rpx">{{ errors.actual_workload }}</text>
         </view>
         <view class="mb-lg">
-          <text class="text-26rpx font-500 text-gray-700 mb-sm block">完成描述</text>
+          <view class="flex items-center justify-between mb-sm">
+            <text class="text-26rpx font-500 text-gray-700">完成描述</text>
+            <text class="text-22rpx text-gray-300">{{ form.finish_desc.length }}字</text>
+          </view>
           <textarea
             v-model="form.finish_desc"
             class="input-field h-150rpx"

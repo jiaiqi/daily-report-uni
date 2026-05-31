@@ -183,3 +183,13 @@ page {
 .safe-area-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* Empty state icon float animation */
+@keyframes emptyFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8rpx); }
+}
+
+.empty-icon-float {
+  animation: emptyFloat 3s ease-in-out infinite;
+}
