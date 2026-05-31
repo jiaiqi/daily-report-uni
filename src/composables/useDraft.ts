@@ -3,12 +3,12 @@
  * 封装草稿自动保存、恢复、清除逻辑
  */
 
-import { ref, watch, onMounted, onUnmounted, type Ref } from 'vue'
+import { ref, onUnmounted, type Ref } from 'vue'
 import { saveDraft, loadDraft, clearDraft as clearDraftUtil } from '@/utils/draft'
 import type { DraftFormData } from '@/api/types'
 
 export function useDraft(userId: Ref<string>) {
-  /** 表单数据 */
+  /** 内部草稿数据（用于恢复时返回） */
   const formData = ref<DraftFormData>({
     task_name: '',
     execute_date: '',
@@ -24,11 +24,31 @@ export function useDraft(userId: Ref<string>) {
   /** 是否存在草稿 */
   const hasDraft = ref(false)
 
+  /** 外部表单数据获取函数（由 setFormGetter 设置） */
+  let getExternalForm: (() => DraftFormData) | null = null
+
   /** 自动保存定时器 */
   let autoSaveTimer: ReturnType<typeof setInterval> | null = null
 
   /** 自动保存间隔（毫秒） */
   const AUTO_SAVE_INTERVAL = 10_000
+
+  /**
+   * 设置外部表单数据获取函数，自动保存时将调用此函数
+   */
+  function setFormGetter(getter: () => DraftFormData) {
+    getExternalForm = getter
+  }
+
+  /**
+   * 获取当前应保存的表单数据
+   */
+  function getCurrentFormData(): DraftFormData {
+    if (getExternalForm) {
+      return getExternalForm()
+    }
+    return { ...formData.value }
+  }
 
   /**
    * 从 storage 恢复草稿
@@ -62,11 +82,12 @@ export function useDraft(userId: Ref<string>) {
    */
   function saveCurrentDraft() {
     if (!userId.value) return
+    const data = getCurrentFormData()
     // 只有在有实质内容时才保存草稿
-    if (!formData.value.task_name && !formData.value.project_name && !formData.value.task_desc) {
+    if (!data.task_name && !data.project_name && !data.task_desc) {
       return
     }
-    saveDraft(userId.value, { ...formData.value })
+    saveDraft(userId.value, data)
   }
 
   /**
@@ -113,6 +134,7 @@ export function useDraft(userId: Ref<string>) {
   return {
     formData,
     hasDraft,
+    setFormGetter,
     restoreDraft,
     checkDraft,
     startAutoSave,

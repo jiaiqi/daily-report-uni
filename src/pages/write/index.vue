@@ -20,6 +20,7 @@ const userId = computed(() => authStore.getCurrentUserNo())
 const {
   formData: draftFormData,
   hasDraft,
+  setFormGetter,
   restoreDraft,
   checkDraft,
   startAutoSave,
@@ -45,6 +46,19 @@ const form = ref({
   rf_executor_real_name: '',
   data_status: '业务',
 })
+
+// 将表单数据关联到草稿管理（自动保存会读取此函数返回的数据）
+setFormGetter(() => ({
+  task_name: form.value.task_name,
+  execute_date: form.value.execute_date,
+  task_type: form.value.task_type,
+  task_state: form.value.task_state,
+  project_name: form.value.project_name,
+  plan_workload: form.value.plan_workload,
+  actual_workload: form.value.actual_workload,
+  task_desc: form.value.task_desc,
+  finish_desc: form.value.finish_desc,
+}))
 
 const projectHistory = ref<string[]>([])
 
