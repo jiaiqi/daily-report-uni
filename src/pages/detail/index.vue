@@ -13,14 +13,14 @@ const task = ref<TaskRecord | null>(null)
 const loading = ref(true)
 const statusChanging = ref(false)
 
-const statusConfig: Record<string, { badge: string, label: string, color: string, bg: string }> = {
-  '完成': { badge: 'badge-done', label: '完成', color: '#0D9488', bg: 'rgba(13,148,136,0.1)' },
-  '进行中': { badge: 'badge-doing', label: '进行中', color: '#2563EB', bg: 'rgba(37,99,235,0.1)' },
-  '待接收': { badge: 'badge-pending', label: '待接收', color: '#D97706', bg: 'rgba(217,119,6,0.1)' },
+const statusConfig: Record<string, { label: string, color: string, bg: string }> = {
+  '完成': { label: '完成', color: '#0D9488', bg: 'rgba(13,148,136,0.1)' },
+  '进行中': { label: '进行中', color: '#2563EB', bg: 'rgba(37,99,235,0.1)' },
+  '待接收': { label: '待接收', color: '#D97706', bg: 'rgba(217,119,6,0.1)' },
 }
 
 function getStatus(state: string) {
-  return statusConfig[state] || { badge: 'badge-done', label: state || '未知', color: '#64748B', bg: 'rgba(100,116,139,0.1)' }
+  return statusConfig[state] || { label: state || '未知', color: '#64748B', bg: 'rgba(100,116,139,0.1)' }
 }
 
 // P0-2: 用 sanitizeHtml 过滤后通过 rich-text 渲染

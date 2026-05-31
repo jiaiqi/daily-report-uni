@@ -65,6 +65,13 @@ page {
   gap: 24rpx;
 }
 
+/* Responsive grid: 2 col mobile → 4 col desktop */
+.responsive-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
 /* Two-column form layout for wide screens */
 .form-row-responsive {
   display: flex;
@@ -76,6 +83,10 @@ page {
 @media screen and (min-width: 768px) {
   .responsive-grid-3 {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .responsive-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .form-row-responsive {

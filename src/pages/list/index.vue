@@ -4,7 +4,7 @@ import { useAuthStore } from '@/store/auth'
 import { deleteDaily, queryDailyList, updateDaily } from '@/api/daily'
 import { DATE_FILTERS } from '@/utils/constants'
 import { handleError } from '@/utils/errorHandler'
-import { formatDate } from '@/utils/helpers'
+import { formatDate, getTodayStr } from '@/utils/helpers'
 import type { TaskRecord } from '@/api/types'
 
 const authStore = useAuthStore()
@@ -54,11 +54,7 @@ const groupedTasks = computed(() => {
 })
 
 function isToday(dateStr: string): boolean {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return dateStr === `${y}-${m}-${d}`
+  return dateStr === getTodayStr()
 }
 
 /** 检查某个任务是否被选中 */

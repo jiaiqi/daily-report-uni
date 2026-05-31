@@ -139,7 +139,6 @@ onShow(() => {
             <text class="text-26rpx text-gray-600">{{ authStore.getCurrentUserName() }}</text>
             <view
               class="w-64rpx h-64rpx rounded-full bg-primary-light flex-center"
-              @tap="handleLogin"
             >
               <view class="i-carbon-user-avatar text-32rpx text-primary" />
             </view>
@@ -167,7 +166,7 @@ onShow(() => {
         </view>
 
         <!-- stat cards -->
-        <view class="grid grid-cols-4 gap-sm mt-lg">
+        <view class="responsive-grid-4 mt-lg">
           <stat-card
             icon="i-carbon-hourglass"
             :value="totalWorkload.toFixed(1) + 'h'"
