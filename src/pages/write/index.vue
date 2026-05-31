@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { addDaily, queryDailyById, updateDaily } from '@/api/daily'
 import { TASK_TYPES, TASK_STATES, PROJECT_HISTORY_KEY } from '@/utils/constants'
