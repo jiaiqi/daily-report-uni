@@ -132,6 +132,19 @@ function fillUserInfo() {
   form.value.rf_executor_real_name = authStore.getCurrentUserName()
 }
 
+/** HTML 实体转义，防止 XSS */
+const escapeHtml = (str: string): string =>
+  str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+
+/** 检测字符串是否看起来像 HTML（包含完整标签对或 br 标签） */
+const looksLikeHtml = (str: string): boolean =>
+  /<[a-zA-Z]+\b[^>]*>[\s\S]*?<\/[a-zA-Z]+>/.test(str) || /<br\s*\/?>/i.test(str)
+
 // P2-3: 项目名称联想
 const filteredProjects = computed(() => {
   const query = form.value.project_name.trim()
@@ -240,17 +253,10 @@ async function handleSubmit() {
   try {
     const data: any = { ...form.value }
     // Convert newlines to HTML (escape HTML entities first to prevent XSS)
-    const escapeHtml = (str: string): string =>
-      str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;')
-    if (data.task_desc && !data.task_desc.startsWith('<')) {
+    if (data.task_desc && !looksLikeHtml(data.task_desc)) {
       data.task_desc = `<p>${escapeHtml(data.task_desc).replace(/\n/g, '</p><p>')}</p>`
     }
-    if (data.finish_desc && !data.finish_desc.startsWith('<')) {
+    if (data.finish_desc && !looksLikeHtml(data.finish_desc)) {
       data.finish_desc = `<p>${escapeHtml(data.finish_desc).replace(/\n/g, '</p><p>')}</p>`
     }
     if (data.task_state === '完成') {
