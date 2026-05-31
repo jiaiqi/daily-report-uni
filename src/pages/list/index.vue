@@ -270,7 +270,7 @@ onHide(() => {
         <!-- filter + summary card -->
         <view class="bg-white rounded-24rpx shadow-sm border border-gray-100 px-lg py-lg mb-lg -mt-16rpx">
           <!-- search input -->
-          <view class="flex items-center bg-gray-50 rounded-12rpx px-md py-sm mb-lg border border-gray-100">
+          <view class="flex items-center bg-gray-50 rounded-12rpx px-md py-sm mb-lg border border-gray-100 focus-within:border-primary/40 transition-colors">
             <view class="i-carbon-search text-28rpx text-gray-400 mr-sm" />
             <input
               v-model="searchKeyword"
@@ -280,9 +280,11 @@ onHide(() => {
             />
             <view
               v-if="searchKeyword"
-              class="i-carbon-close text-24rpx text-gray-400 ml-sm"
+              class="w-36rpx h-36rpx rounded-full bg-gray-200 flex-center active:bg-gray-300 transition-colors ml-sm"
               @tap="searchKeyword = ''"
-            />
+            >
+              <view class="i-carbon-close text-20rpx text-gray-500" />
+            </view>
           </view>
           <!-- filter pills -->
           <scroll-view scroll-x class="whitespace-nowrap mb-lg">

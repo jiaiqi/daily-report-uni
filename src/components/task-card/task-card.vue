@@ -110,12 +110,8 @@ const taskTypeIcon = computed(() => {
           </view>
         </view>
 
-        <!-- meta row -->
+        <!-- meta row: task type -->
         <view class="flex items-center gap-sm mt-8rpx">
-          <view v-if="task.project_name" class="flex items-center gap-4rpx">
-            <view class="i-carbon-folder text-20rpx text-gray-400" />
-            <text class="text-24rpx text-gray-500">{{ task.project_name }}</text>
-          </view>
           <view class="flex items-center gap-4rpx">
             <view :class="[taskTypeIcon, 'text-20rpx text-gray-400']" />
             <text class="text-24rpx text-gray-400">{{ task.task_type }}</text>
@@ -127,6 +123,10 @@ const taskTypeIcon = computed(() => {
           <view class="flex items-center gap-4rpx bg-gray-50 rounded-full px-sm py-2rpx">
             <view class="i-carbon-time text-20rpx text-gray-500" />
             <text class="text-24rpx font-500 text-gray-600">{{ workload }}h</text>
+          </view>
+          <view v-if="task.project_name" class="flex items-center gap-4rpx bg-primary/5 rounded-full px-sm py-2rpx">
+            <view class="i-carbon-folder text-18rpx text-primary/60" />
+            <text class="text-22rpx text-primary/70 truncate max-w-180rpx">{{ task.project_name }}</text>
           </view>
         </view>
 
