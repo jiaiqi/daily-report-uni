@@ -1,7 +1,7 @@
 # Daily Report Uni - 跨全端日报管理系统交付概述
 
 ## 交付状态
-✅ 全部 P0/P1/P2 优化点已实现 + QA 验证通过 + 全部 Bug 修复，16 次 git commit，24 个文件变更。
+✅ 全部 P0/P1/P2 优化点 + QA Bug 修复 + 二轮体验打磨完成，24 次 git commit，构建通过。
 
 ## 项目路径
 `G:\WorkBuddy\2026-05-22-10-17-08\daily-report-uni`
@@ -38,34 +38,42 @@
 | P2-2 | 批量操作 | ✅ | `components/batch-action-bar/` + `pages/list/` — 长按多选+批量删除 |
 | P2-3 | 默认值+联想 | ✅ | `pages/write/` — 日期默认今日，项目名历史联想 |
 
+## 二轮体验打磨（8 项改进）
+
+| # | 改进 | 说明 |
+|---|------|------|
+| 1 | 类型安全提升 | tasks 类型 any[] → TaskRecord[]，移除未使用变量 |
+| 2 | 重复代码清理 | detail.vue getWeekday → helpers getWeekDayStr，list.vue isToday 复用 getTodayStr |
+| 3 | 事件监听安全 | list.vue uni.$off 传入回调引用，避免误删其他监听器 |
+| 4 | 首页统计增强 | 新增待接收统计卡，banner 显示星期，4列布局 |
+| 5 | 空状态完善 | 统计页无数据提示，列表页搜索无结果提示 |
+| 6 | 状态标签升级 | 药丸样式（圆角+背景色+状态点），替代纯文字 badge |
+| 7 | 工时对比可视化 | 详情页实际vs计划工时进度条+超标/准时标签 |
+| 8 | 健壮性增强 | 批量删除 Promise.allSettled，写日报离开提示，FAB 适配安全区域 |
+
 ## QA 验证与 Bug 修复
 
 QA 工程师进行全面代码审查 + TypeScript 编译检查，发现 8 个源码 Bug，全部已修复：
 
-| # | 严重度 | 问题 | 修复 commit |
-|---|--------|------|------------|
-| 1 | P0 | auth.ts LoginResponse 类型与 api/types.ts 不一致 | `107b4d1` |
-| 2 | P0 | detail/index.vue 模板中直接调用 uni.navigateBack() | `107b4d1` |
-| 3 | P1 | write/index.vue escapeHtml 在函数内声明 | `fbb5889` |
-| 4 | P1 | write/index.vue startsWith('<') 判断 HTML 逻辑缺陷 | `fbb5889` |
-| 5 | P1 | sanitize.ts CSS 注入风险 + 缺少表格标签 | `c94abe1` |
-| 6 | P1 | chart-wrapper qiun 未安装时 fallback 不触发 | `7853248` |
-| 7 | P2 | tabbar/types.ts 引用不存在的模块 | `678b61c` |
-| 8 | P2 | login/index.vue 模板中直接调用 getCurrentPages | `b2cd238` |
+| # | 严重度 | 问题 | 修复 |
+|---|--------|------|------|
+| 1 | P0 | auth.ts LoginResponse 类型与 api/types.ts 不一致 | ✅ |
+| 2 | P0 | detail/index.vue 模板中直接调用 uni.navigateBack() | ✅ |
+| 3 | P1 | write/index.vue escapeHtml 在函数内声明 | ✅ |
+| 4 | P1 | write/index.vue startsWith('<') 判断 HTML 逻辑缺陷 | ✅ |
+| 5 | P1 | sanitize.ts CSS 注入风险 + 缺少表格标签 | ✅ |
+| 6 | P1 | chart-wrapper qiun 未安装时 fallback 不触发 | ✅ |
+| 7 | P2 | tabbar/types.ts 引用不存在的模块 | ✅ |
+| 8 | P2 | login/index.vue 模板中直接调用 getCurrentPages | ✅ |
 
-额外 Bug 修复（QA 前）：
-- 工时进度百分比上限 bug（`83096f9`）
-- chart-wrapper 降级可视化（`b4a31dd`）
-- TypeScript 编译错误（`aa26852`）
-
-## 新增文件清单（13 个）
+## 新增文件清单（14 个）
 
 ### 工具层
 - `src/utils/sanitize.ts` — XSS 白名单过滤（含 CSS 注入防护 + 表格标签）
 - `src/utils/workload.ts` — 工时校验/目标/进度
 - `src/utils/draft.ts` — 草稿存取
-- `src/utils/helpers.ts` — 新增日期工具函数
-- `src/utils/constants.ts` — 新增工时/图表常量
+- `src/utils/helpers.ts` — 日期工具函数
+- `src/utils/constants.ts` — 工时/图表常量
 
 ### 类型
 - `src/api/types/login.ts` — UserRole 角色类型定义
@@ -81,26 +89,13 @@ QA 工程师进行全面代码审查 + TypeScript 编译检查，发现 8 个源
 - `src/components/skeleton-card/skeleton-card.vue` — 骨架屏
 - `src/components/batch-action-bar/batch-action-bar.vue` — 批量操作栏
 
-## 修改文件清单（11 个）
-- `src/api/types.ts` — 新增 DraftFormData/WorkloadGoalConfig/WorkloadProgress 接口
-- `src/api/daily.ts` — 新增 queryDailyListByDate 精确日期查询
-- `src/store/auth.ts` — 使用 api/types 的 LoginResponse 类型（修复类型不一致）
-- `src/pages/index/index.vue` — P0-1 + P1-3 + P2-1
-- `src/pages/detail/index.vue` — P0-2 + P1-4 + goBack 函数
-- `src/pages/write/index.vue` — P0-3 + P1-1 + P2-3 + escapeHtml 模块级 + looksLikeHtml
-- `src/pages/statistics/index.vue` — P1-2 + P2-1
-- `src/pages/list/index.vue` — P1-4 + P2-2
-- `src/pages/login/index.vue` — canGoBack 计算属性
-- `src/components/task-card/task-card.vue` — 多选模式支持
-- `src/tabbar/types.ts` — 引用路径修正为 @/api/types/login
-
 ## 构建验证
-- ✅ TypeScript 编译：`vue-tsc --noEmit` 零错误（exit code 0）
+- ✅ TypeScript 编译：`vue-tsc --noEmit` 零错误
 - ✅ H5 构建：`pnpm build:h5` 成功
 
 ## 用户下一步建议
-1. **安装图表组件**：在 HBuilderX 中从 DCloud 插件市场安装 `qiun-data-charts` 到 `uni_modules`，获得交互式图表体验
+1. **安装图表组件**：在 HBuilderX 中从 DCloud 插件市场安装 `qiun-data-charts` 到 `uni_modules`
 2. **配置后端地址**：确认 `env/.env` 中 `VITE_SERVER_BASEURL=https://api.100xsys.cn`
-3. **运行开发服务器**：`pnpm dev:h5` 启动 → 打开 `http://localhost:9000` 验证功能
+3. **运行开发服务器**：`pnpm dev:h5` → 打开 `http://localhost:9000` 验证
 4. **微信小程序**：在 `manifest.config.ts` 中配置 appid 后用 HBuilderX 编译
 5. **App 打包**：需在 HBuilderX 中操作云打包
