@@ -61,6 +61,29 @@ export interface TenantInfo {
   tenant_app_name?: string
 }
 
+export interface DraftFormData {
+  task_name: string
+  execute_date: string
+  task_type: string
+  task_state: string
+  project_name: string
+  plan_workload: number
+  actual_workload: number
+  task_desc: string
+  finish_desc: string
+}
+
+export interface WorkloadGoalConfig {
+  goal: number
+  reminderHour: number
+}
+
+export interface WorkloadProgress {
+  percent: number
+  status: 'warning' | 'success' | 'primary'
+  color: string
+}
+
 export interface OperateResponse {
   state: string
   response?: any[]

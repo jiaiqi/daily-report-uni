@@ -30,3 +30,42 @@ export function formatNumber(n: number, decimals = 1): string {
   if (Number.isInteger(n)) return String(n)
   return n.toFixed(decimals)
 }
+
+/**
+ * 获取指定天数前的日期到今日的范围字符串
+ * 返回格式为 "YYYY-MM-DD,YYYY-MM-DD,...,YYYY-MM-DD"（从最早到最新）
+ * @param days - 天数
+ * @returns 日期范围字符串，逗号分隔
+ */
+export function getDateRangeStr(days: number): string {
+  const dates: string[] = []
+  const now = new Date()
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now)
+    d.setDate(d.getDate() - i)
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    dates.push(`${y}-${m}-${day}`)
+  }
+  return dates.join(',')
+}
+
+/**
+ * 获取指定天数前的日期数组
+ * @param days - 天数
+ * @returns 日期字符串数组，从最早到最近
+ */
+export function getDateRangeArray(days: number): string[] {
+  const dates: string[] = []
+  const now = new Date()
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now)
+    d.setDate(d.getDate() - i)
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    dates.push(`${y}-${m}-${day}`)
+  }
+  return dates
+}

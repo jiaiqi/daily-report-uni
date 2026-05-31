@@ -148,3 +148,12 @@ export async function queryStatsData(dateCondition: string, executorName: string
   const res = await queryDailyList({ dateCondition, executorName, pageNo: 1, pageSize: 500 })
   return res.list
 }
+
+export async function queryDailyListByDate(dateStr: string, executorName?: string): Promise<DailyQueryResponse> {
+  return queryDailyList({
+    dateCondition: dateStr,
+    executorName: executorName || '',
+    pageNo: 1,
+    pageSize: 50,
+  })
+}

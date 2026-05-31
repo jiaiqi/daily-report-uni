@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant User as 用户
+    participant Index as pages/index
+    participant API as api/daily
+    participant Backend as 后端API
+
+    User->>Index: 进入首页 onShow
+    Index->>Index: getTodayStr() 获取今日日期
+    Index->>API: queryDailyList({ dateCondition: todayStr })
+    API->>Backend: POST /oa/select/... condition: execute_date = todayStr
+    Backend-->>API: 返回今日任务列表
+    API-->>Index: { list, total }
+    Index->>Index: 从列表聚合 totalWorkload / doneCount / doingCount
+    Index->>Index: 计算工时进度 getWorkloadProgress(totalWorkload, goal)
+    Index->>Index: 若 >=18:00 且工时不足 → toast 提醒

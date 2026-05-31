@@ -1,0 +1,60 @@
+classDiagram
+    class TaskRecord {
+        +number id
+        +string task_name
+        +string task_desc
+        +string execute_date
+        +string task_type
+        +string task_state
+        +string project_name
+        +string project_no
+        +number plan_workload
+        +number actual_workload
+        +string finish_desc
+        +string task_result
+        +string executor
+        +string rf_executor_real_name
+        +string confirm_user_name
+        +string data_status
+    }
+
+    class DraftFormData {
+        +string task_name
+        +string execute_date
+        +string task_type
+        +string task_state
+        +string project_name
+        +number plan_workload
+        +number actual_workload
+        +string task_desc
+        +string finish_desc
+        +number savedAt
+    }
+
+    class WorkloadGoalConfig {
+        +number goalHours
+        +string userId
+    }
+
+    class ChartDataRing {
+        +SeriesItem[] series
+    }
+
+    class ChartDataLine {
+        +CategoryItem[] categories
+        +SeriesItem[] series
+    }
+
+    class SeriesItem {
+        +string name
+        +number data
+        +string color
+    }
+
+    class CategoryItem {
+        +string date
+        +number value
+    }
+
+    DraftFormData --> TaskRecord : 表单映射
+    WorkloadGoalConfig --> DraftFormData : 同用户关联

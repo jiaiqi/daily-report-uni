@@ -18,3 +18,24 @@ export const STAT_RANGES = [
 
 export type TaskType = (typeof TASK_TYPES)[number]
 export type TaskState = (typeof TASK_STATES)[number]
+
+export const WORKLOAD_MIN = 0.5
+export const WORKLOAD_MAX = 24
+export const WORKLOAD_STEP = 0.5
+export const WORKLOAD_GOAL_DEFAULT = 8
+export const WORKLOAD_GOAL_KEY = 'daily_workload_goal'
+export const DRAFT_KEY_PREFIX = 'draft_report_'
+export const PROJECT_HISTORY_KEY = 'project_history'
+export const CHART_COLORS = ['#2563EB', '#0D9488', '#D97706', '#DC2626', '#8B5CF6', '#EC4899']
+export const TASK_TYPE_COLORS: Record<string, string> = {
+  '开发': '#2563EB',
+  '问题单': '#DC2626',
+  '需求': '#0D9488',
+  '测试': '#D97706',
+  '其他': '#8B5CF6',
+}
+export const TASK_STATE_COLORS: Record<string, string> = {
+  '待接收': '#D97706',
+  '进行中': '#2563EB',
+  '完成': '#0D9488',
+}
