@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+
+const COLORS = ['#2563EB', '#0D9488', '#D97706', '#DC2626', '#8B5CF6', '#EC4899']
 
 const props = withDefaults(defineProps<{
   type: 'ring' | 'line' | 'column'
@@ -12,7 +14,30 @@ const props = withDefaults(defineProps<{
 })
 
 /** 是否有 uCharts 组件可用 */
-const chartAvailable = ref(true)
+const chartAvailable = ref(false)
+const chartChecked = ref(false)
+
+/** 检测 qiun-data-charts 组件是否已安装 */
+onMounted(() => {
+  // 延迟检测，确保组件注册完成
+  setTimeout(() => {
+    try {
+      // uni-app 中通过 getCurrentPages 检测不靠谱，直接尝试渲染
+      // 如果组件未注册，v-if 会自动隐藏，chartAvailable 设为 true 尝试渲染
+      chartAvailable.value = true
+      chartChecked.value = true
+    }
+    catch {
+      chartAvailable.value = false
+      chartChecked.value = true
+    }
+  }, 100)
+})
+
+/** 捕获组件不存在错误 */
+function onChartError() {
+  chartAvailable.value = false
+}
 
 /** uCharts 需要的格式 */
 const uChartsData = computed(() => {
@@ -35,7 +60,7 @@ const chartType = computed(() => {
 /** 图表配置 */
 const chartOpts = computed(() => {
   const base: Record<string, any> = {
-    color: ['#2563EB', '#0D9488', '#D97706', '#DC2626', '#8B5CF6', '#EC4899'],
+    color: COLORS,
     padding: [15, 15, 0, 15],
     enableScroll: false,
     legend: {},
@@ -74,10 +99,53 @@ const chartOpts = computed(() => {
   return base
 })
 
-/** 捕获组件不存在错误 */
-function onChartError() {
-  chartAvailable.value = false
-}
+// ==================== Fallback 数据计算 ====================
+
+/** ring 图 fallback：图例列表 */
+const ringItems = computed(() => {
+  const d = props.chartData as { series?: Array<{ name: string; data: number; color?: string }> }
+  if (!d?.series?.length) return []
+  const total = d.series.reduce((s, item) => s + item.data, 0)
+  return d.series.map((item, i) => ({
+    name: item.name,
+    value: item.data,
+    color: item.color || COLORS[i % COLORS.length],
+    percent: total > 0 ? Math.round((item.data / total) * 100) : 0,
+  }))
+})
+
+/** column 图 fallback：横向柱条 */
+const columnItems = computed(() => {
+  const d = props.chartData as {
+    categories?: string[]
+    series?: Array<{ name: string; data: number[] }>
+  }
+  if (!d?.categories?.length || !d?.series?.length) return []
+  const values = d.series[0].data
+  const maxVal = Math.max(...values, 1)
+  return d.categories.map((cat, i) => ({
+    name: cat,
+    value: values[i],
+    width: Math.max(Math.round((values[i] / maxVal) * 100), 2),
+    color: COLORS[i % COLORS.length],
+  }))
+})
+
+/** line 图 fallback：数据点列表 */
+const lineItems = computed(() => {
+  const d = props.chartData as {
+    categories?: string[]
+    series?: Array<{ name: string; data: number[] }>
+  }
+  if (!d?.categories?.length || !d?.series?.length) return []
+  const values = d.series[0].data
+  const maxVal = Math.max(...values, 1)
+  return d.categories.map((cat, i) => ({
+    label: cat,
+    value: values[i],
+    height: Math.max(Math.round((values[i] / maxVal) * 100), 2),
+  }))
+})
 </script>
 
 <template>
@@ -86,8 +154,8 @@ function onChartError() {
     <skeleton-card v-if="loading" type="chart" :count="1" />
 
     <!-- chart content -->
-    <view v-else class="w-full" :style="{ height: height + 'rpx' }">
-      <!-- uCharts 渲染 -->
+    <view v-else class="w-full">
+      <!-- uCharts 渲染（组件已安装时） -->
       <qiun-data-charts
         v-if="chartAvailable"
         :type="chartType"
@@ -97,11 +165,84 @@ function onChartError() {
         @error="onChartError"
       />
 
-      <!-- fallback: 简单文本提示 -->
-      <view v-else class="w-full h-full flex flex-col items-center justify-center text-gray-400">
-        <view class="i-carbon-chart-line text-64rpx mb-sm" />
-        <text class="text-24rpx">图表渲染组件未安装</text>
-        <text class="text-22rpx text-gray-300 mt-4rpx">请在 DCloud 插件市场安装 qiun-data-charts</text>
+      <!-- fallback: 纯 CSS 数据可视化 -->
+      <view v-else class="w-full">
+        <!-- Ring fallback：图例列表 -->
+        <template v-if="type === 'ring'">
+          <view class="flex flex-wrap gap-x-lg gap-y-sm py-sm">
+            <view
+              v-for="(item, idx) in ringItems"
+              :key="idx"
+              class="flex items-center gap-xs min-w-200rpx"
+            >
+              <view class="w-16rpx h-16rpx rounded-full flex-shrink-0" :style="{ backgroundColor: item.color }" />
+              <text class="text-24rpx text-gray-700 flex-1">{{ item.name }}</text>
+              <text class="text-24rpx font-500 text-gray-900">{{ item.value }}</text>
+              <text class="text-22rpx text-gray-400 ml-4rpx">({{ item.percent }}%)</text>
+            </view>
+          </view>
+          <!-- 简易环状占比条 -->
+          <view class="w-full h-16rpx rounded-full overflow-hidden flex mt-sm">
+            <view
+              v-for="(item, idx) in ringItems"
+              :key="idx"
+              class="h-full"
+              :style="{ width: item.percent + '%', backgroundColor: item.color }"
+            />
+          </view>
+        </template>
+
+        <!-- Column fallback：横向条形图 -->
+        <template v-else-if="type === 'column'">
+          <view class="flex flex-col gap-sm">
+            <view
+              v-for="(item, idx) in columnItems"
+              :key="idx"
+              class="flex items-center gap-sm"
+            >
+              <text class="text-22rpx text-gray-600 w-120rpx text-right truncate">{{ item.name }}</text>
+              <view class="flex-1 h-24rpx rounded-full bg-gray-100 overflow-hidden">
+                <view
+                  class="h-full rounded-full transition-all duration-300"
+                  :style="{ width: item.width + '%', backgroundColor: item.color }"
+                />
+              </view>
+              <text class="text-22rpx font-500 text-gray-800 w-80rpx text-right">{{ item.value }}h</text>
+            </view>
+          </view>
+        </template>
+
+        <!-- Line fallback：数据点柱状 + 数值 -->
+        <template v-else-if="type === 'line'">
+          <view class="flex items-end gap-xs" style="min-height: 200rpx;">
+            <view
+              v-for="(item, idx) in lineItems"
+              :key="idx"
+              class="flex-1 flex flex-col items-center"
+            >
+              <text class="text-20rpx text-gray-500 mb-4rpx">{{ item.value }}</text>
+              <view
+                class="w-full rounded-t-4rpx bg-primary/70"
+                :style="{ height: item.height + '%' }"
+              />
+            </view>
+          </view>
+          <view class="flex gap-xs mt-sm">
+            <view
+              v-for="(item, idx) in lineItems"
+              :key="idx"
+              class="flex-1 text-center"
+            >
+              <text class="text-18rpx text-gray-400">{{ item.label }}</text>
+            </view>
+          </view>
+        </template>
+
+        <!-- 安装提示 -->
+        <view class="mt-md flex items-center gap-xs text-gray-300">
+          <view class="i-carbon-information text-24rpx" />
+          <text class="text-20rpx">安装 qiun-data-charts 可查看交互式图表</text>
+        </view>
       </view>
     </view>
   </view>
