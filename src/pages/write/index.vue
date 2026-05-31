@@ -293,6 +293,25 @@ async function handleSubmit() {
 }
 
 function goBack() {
+  // 未提交且非编辑模式时，检查是否有未保存内容
+  if (!isEdit.value && !submitting.value) {
+    const hasContent = form.value.task_name.trim()
+      || form.value.task_desc.trim()
+      || form.value.project_name.trim()
+    if (hasContent) {
+      uni.showModal({
+        title: '离开页面',
+        content: '您有未提交的内容，草稿已自动保存，确定离开吗？',
+        success: (res) => {
+          if (res.confirm) {
+            stopAutoSave()
+            uni.navigateBack()
+          }
+        },
+      })
+      return
+    }
+  }
   uni.navigateBack()
 }
 </script>

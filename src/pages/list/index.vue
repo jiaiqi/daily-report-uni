@@ -192,7 +192,7 @@ function cancelMultiSelect() {
   selectedIds.value = new Set()
 }
 
-// P2-2: 批量删除
+// P2-2: 批量删除 — 使用 Promise.allSettled 并汇报结果
 async function batchDelete() {
   if (selectedIds.value.size === 0) return
 
@@ -203,12 +203,15 @@ async function batchDelete() {
     success: async (res) => {
       if (res.confirm) {
         try {
-          // 串行调用 deleteDaily
           const ids = Array.from(selectedIds.value)
-          for (const id of ids) {
-            await deleteDaily(id)
+          const results = await Promise.allSettled(ids.map(id => deleteDaily(id)))
+          const failed = results.filter(r => r.status === 'rejected').length
+          if (failed > 0) {
+            uni.showToast({ title: `${ids.length - failed}条删除成功，${failed}条失败`, icon: 'none' })
           }
-          uni.showToast({ title: '批量删除成功', icon: 'success' })
+          else {
+            uni.showToast({ title: '批量删除成功', icon: 'success' })
+          }
           cancelMultiSelect()
           paging.value?.refresh()
         }
