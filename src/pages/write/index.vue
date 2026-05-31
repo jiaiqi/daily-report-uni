@@ -240,14 +240,13 @@ async function handleSubmit() {
   try {
     const data: any = { ...form.value }
     // Convert newlines to HTML (escape HTML entities first to prevent XSS)
-    function escapeHtml(str: string): string {
-      return str
+    const escapeHtml = (str: string): string =>
+      str
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;')
-    }
     if (data.task_desc && !data.task_desc.startsWith('<')) {
       data.task_desc = `<p>${escapeHtml(data.task_desc).replace(/\n/g, '</p><p>')}</p>`
     }
@@ -316,7 +315,7 @@ function goBack() {
           v-model="form.task_name"
           class="input-field"
           placeholder="输入任务名称"
-          maxlength="200"
+          :maxlength="200"
           @blur="onBlurSave"
         />
         <text v-if="errors.task_name" class="text-24rpx text-danger mt-8rpx">{{ errors.task_name }}</text>
