@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { addDaily, queryDailyById, updateDaily } from '@/api/daily'
-import { TASK_TYPES, TASK_STATES } from '@/utils/constants'
+import { TASK_TYPES, TASK_STATES, PROJECT_HISTORY_KEY } from '@/utils/constants'
 import { getTodayStr } from '@/utils/helpers'
+import { validateWorkload } from '@/utils/workload'
+import { useDraft } from '@/composables/useDraft'
 
 const authStore = useAuthStore()
 const isEdit = ref(false)
@@ -11,7 +13,23 @@ const editId = ref<number>(0)
 const loading = ref(false)
 const submitting = ref(false)
 const errors = ref<Record<string, string>>({})
+const showProjectSuggestions = ref(false)
 
+// P1-1: 草稿管理
+const userId = computed(() => authStore.getCurrentUserNo())
+const {
+  formData: draftFormData,
+  hasDraft,
+  restoreDraft,
+  checkDraft,
+  startAutoSave,
+  stopAutoSave,
+  clearDraftOnSubmit,
+  saveCurrentDraft,
+  onBlurSave,
+} = useDraft(userId)
+
+// 主表单数据
 const form = ref({
   task_name: '',
   execute_date: getTodayStr(),
@@ -31,32 +49,97 @@ const form = ref({
 const projectHistory = ref<string[]>([])
 
 onLoad((query: any) => {
-  // Load project history
-  try {
-    const stored = uni.getStorageSync('project_history')
-    if (stored) projectHistory.value = JSON.parse(stored)
-  }
-  catch { /* ignore */ }
+  // 加载项目历史
+  loadProjectHistory()
 
-  // Auto-fill user info
+  // 自动填充用户信息
   fillUserInfo()
 
-  // Edit mode
+  // 编辑模式
   if (query?.id) {
     isEdit.value = true
     editId.value = Number(query.id)
     loadTask(query.id)
   }
+  else {
+    // P1-1: 新建模式检查草稿
+    checkDraft()
+    if (hasDraft.value) {
+      showDraftRestoreDialog()
+    }
+    // P1-1: 启动自动保存
+    startAutoSave()
+  }
 })
+
+/**
+ * P1-1: 显示草稿恢复弹窗
+ */
+function showDraftRestoreDialog() {
+  uni.showModal({
+    title: '发现未完成的草稿',
+    content: '您有上次未提交的日报草稿，是否恢复？',
+    confirmText: '恢复草稿',
+    cancelText: '放弃',
+    success: (res) => {
+      if (res.confirm) {
+        const restored = restoreDraft()
+        if (restored) {
+          // 将草稿数据合并到表单
+          form.value.task_name = draftFormData.value.task_name || form.value.task_name
+          form.value.execute_date = draftFormData.value.execute_date || form.value.execute_date
+          form.value.task_type = draftFormData.value.task_type || form.value.task_type
+          form.value.task_state = draftFormData.value.task_state || form.value.task_state
+          form.value.project_name = draftFormData.value.project_name || form.value.project_name
+          form.value.plan_workload = draftFormData.value.plan_workload ?? form.value.plan_workload
+          form.value.actual_workload = draftFormData.value.actual_workload ?? form.value.actual_workload
+          form.value.task_desc = draftFormData.value.task_desc || form.value.task_desc
+          form.value.finish_desc = draftFormData.value.finish_desc || form.value.finish_desc
+          uni.showToast({ title: '草稿已恢复', icon: 'success' })
+        }
+      }
+      else {
+        clearDraftOnSubmit()
+      }
+    },
+  })
+}
+
+function loadProjectHistory() {
+  try {
+    const stored = uni.getStorageSync(PROJECT_HISTORY_KEY)
+    if (stored) projectHistory.value = JSON.parse(stored)
+  }
+  catch { /* ignore */ }
+}
 
 function fillUserInfo() {
   form.value.executor = authStore.getCurrentUserNo()
   form.value.rf_executor_real_name = authStore.getCurrentUserName()
 }
 
-function getProjectSuggestions(query: string): string[] {
+// P2-3: 项目名称联想
+const filteredProjects = computed(() => {
+  const query = form.value.project_name.trim()
   if (!query) return projectHistory.value.slice(0, 10)
   return projectHistory.value.filter((p) => p.includes(query)).slice(0, 5)
+})
+
+function onProjectInputFocus() {
+  showProjectSuggestions.value = true
+}
+
+function onProjectInputBlur() {
+  // 延迟关闭，允许点击建议项
+  setTimeout(() => {
+    showProjectSuggestions.value = false
+  }, 200)
+  onBlurSave()
+}
+
+function selectProject(name: string) {
+  form.value.project_name = name
+  showProjectSuggestions.value = false
 }
 
 function saveProjectHistory(name: string) {
@@ -65,7 +148,7 @@ function saveProjectHistory(name: string) {
   history.unshift(name)
   if (history.length > 20) history.pop()
   projectHistory.value = history
-  uni.setStorageSync('project_history', JSON.stringify(history))
+  uni.setStorageSync(PROJECT_HISTORY_KEY, JSON.stringify(history))
 }
 
 async function loadTask(id: number) {
@@ -109,15 +192,36 @@ function validate(): boolean {
   if (!form.value.execute_date) {
     errs.execute_date = '请选择执行日期'
   }
-  if (form.value.task_state === '完成' && !form.value.actual_workload) {
-    errs.actual_workload = '请填写实际工时'
+
+  // P0-3: 工时校验
+  const planValidation = validateWorkload(form.value.plan_workload)
+  if (!planValidation.valid) {
+    errs.plan_workload = planValidation.message
   }
+
+  if (form.value.task_state === '完成') {
+    if (!form.value.actual_workload) {
+      errs.actual_workload = '请填写实际工时'
+    }
+    else {
+      const actualValidation = validateWorkload(form.value.actual_workload)
+      if (!actualValidation.valid) {
+        errs.actual_workload = actualValidation.message
+      }
+    }
+  }
+
   errors.value = errs
   return Object.keys(errs).length === 0
 }
 
 async function handleSubmit() {
-  if (!validate()) return
+  // P0-3: 提交前二次校验
+  if (!validate()) {
+    uni.showToast({ title: '请检查表单信息', icon: 'none' })
+    return
+  }
+
   submitting.value = true
   try {
     const data: any = { ...form.value }
@@ -147,11 +251,17 @@ async function handleSubmit() {
     }
     else {
       await addDaily(data)
+      // P1-1: 提交成功后清除草稿
+      clearDraftOnSubmit()
+      stopAutoSave()
       uni.showToast({ title: '提交成功', icon: 'success' })
     }
 
     saveProjectHistory(form.value.project_name)
+
+    // P2-3: 提交成功后通知列表页高亮新建卡片
     setTimeout(() => {
+      uni.$emit('daily_report_created', { task_name: form.value.task_name })
       uni.switchTab({ url: '/pages/index/index' })
     }, 800)
   }
@@ -193,6 +303,7 @@ function goBack() {
           class="input-field"
           placeholder="输入任务名称"
           maxlength="200"
+          @blur="onBlurSave"
         />
         <text v-if="errors.task_name" class="text-24rpx text-danger mt-8rpx">{{ errors.task_name }}</text>
       </view>
@@ -208,13 +319,29 @@ function goBack() {
             </view>
           </picker>
         </view>
-        <view class="flex-1">
+        <view class="flex-1 relative">
           <text class="text-26rpx font-500 text-gray-700 mb-sm block">项目名称</text>
           <input
             v-model="form.project_name"
             class="input-field"
             placeholder="输入项目名"
+            @focus="onProjectInputFocus"
+            @blur="onProjectInputBlur"
           />
+          <!-- P2-3: 项目历史下拉联想 -->
+          <view
+            v-if="showProjectSuggestions && filteredProjects.length > 0"
+            class="absolute left-0 right-0 top-full mt-4rpx bg-white border border-gray-200 rounded-12rpx shadow-lg z-10 max-h-300rpx overflow-y-auto"
+          >
+            <view
+              v-for="name in filteredProjects"
+              :key="name"
+              class="px-lg py-md text-26rpx text-gray-700 active:bg-gray-50 border-b border-gray-50 last:border-0"
+              @tap="selectProject(name)"
+            >
+              {{ name }}
+            </view>
+          </view>
         </view>
       </view>
 
@@ -230,12 +357,10 @@ function goBack() {
           </picker>
         </view>
         <view class="flex-1">
-          <text class="text-26rpx font-500 text-gray-700 mb-sm block">计划工时 (h)</text>
-          <input
-            v-model="form.plan_workload"
-            class="input-field"
-            type="digit"
-          />
+          <text class="text-26rpx font-500 text-gray-700 mb-sm block">计划工时 (h) *</text>
+          <!-- P0-3: 替换 input 为 WorkloadStepper -->
+          <workload-stepper v-model="form.plan_workload" />
+          <text v-if="errors.plan_workload" class="text-24rpx text-danger mt-8rpx">{{ errors.plan_workload }}</text>
         </view>
       </view>
 
@@ -246,6 +371,7 @@ function goBack() {
           v-model="form.task_desc"
           class="input-field h-200rpx"
           placeholder="描述今日工作内容..."
+          @blur="onBlurSave"
         />
       </view>
 
@@ -269,11 +395,8 @@ function goBack() {
       <template v-if="form.task_state === '完成'">
         <view class="mb-lg">
           <text class="text-26rpx font-500 text-gray-700 mb-sm block">实际工时 (h) *</text>
-          <input
-            v-model="form.actual_workload"
-            class="input-field"
-            type="digit"
-          />
+          <!-- P0-3: 替换 input 为 WorkloadStepper -->
+          <workload-stepper v-model="form.actual_workload" />
           <text v-if="errors.actual_workload" class="text-24rpx text-danger mt-8rpx">{{ errors.actual_workload }}</text>
         </view>
         <view class="mb-lg">
@@ -282,6 +405,7 @@ function goBack() {
             v-model="form.finish_desc"
             class="input-field h-150rpx"
             placeholder="描述完成情况和成果..."
+            @blur="onBlurSave"
           />
         </view>
       </template>
@@ -293,6 +417,7 @@ function goBack() {
           v-model="form.confirm_user_name"
           class="input-field"
           placeholder="确认人姓名"
+          @blur="onBlurSave"
         />
       </view>
 
