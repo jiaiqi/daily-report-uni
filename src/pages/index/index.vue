@@ -163,9 +163,12 @@ onShow(() => {
         </view>
 
         <!-- banner -->
-        <view class="mt-lg bg-gradient-to-br from-primary to-primary-dark rounded-24rpx px-xl py-xl">
-          <text class="text-28rpx text-white/80">{{ formatDate(today) }} {{ todayWeekday }}</text>
-          <view class="flex items-end gap-sm mt-sm">
+        <view class="mt-lg bg-gradient-to-br from-primary to-primary-dark rounded-24rpx px-xl py-xl relative overflow-hidden">
+          <!-- 装饰圆 -->
+          <view class="absolute -right-40rpx -top-40rpx w-200rpx h-200rpx rounded-full bg-white/5" />
+          <view class="absolute -right-20rpx -bottom-60rpx w-160rpx h-160rpx rounded-full bg-white/5" />
+          <text class="text-28rpx text-white/80 relative z-1">{{ formatDate(today) }} {{ todayWeekday }}</text>
+          <view class="flex items-end gap-sm mt-sm relative z-1">
             <text class="text-44rpx font-700 text-white">{{ greeting }}</text>
             <text v-if="authStore.isLoggedIn" class="text-26rpx text-white/60 pb-8rpx">{{ authStore.getCurrentUserName() }}</text>
           </view>

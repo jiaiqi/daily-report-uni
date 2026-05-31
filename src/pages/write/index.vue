@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { addDaily, queryDailyById, updateDaily } from '@/api/daily'
 import { TASK_TYPES, TASK_STATES, PROJECT_HISTORY_KEY } from '@/utils/constants'
-import { getTodayStr } from '@/utils/helpers'
+import { getTodayStr, getWeekDayStr } from '@/utils/helpers'
 import { validateWorkload } from '@/utils/workload'
 import { useDraft } from '@/composables/useDraft'
 
@@ -368,6 +368,7 @@ function goBack() {
             <view class="input-field flex items-center">
               <view class="i-carbon-calendar text-28rpx text-gray-400 mr-sm" />
               <text>{{ form.execute_date }}</text>
+              <text class="text-24rpx text-gray-400 ml-sm">{{ getWeekDayStr(form.execute_date) }}</text>
             </view>
           </picker>
         </view>

@@ -214,7 +214,7 @@ onShow(() => {
 
       <!-- 完成率进度环 -->
       <view v-if="totalTasks > 0" class="mt-lg bg-white rounded-16rpx px-xl py-lg shadow-sm border border-gray-100 flex items-center gap-lg">
-        <view class="w-120rpx h-120rpx rounded-full flex-center relative" :style="{ background: `conic-gradient(#0D9488 ${doneRate * 3.6}deg, #E2E8F0 ${doneRate * 3.6}deg)` }">
+        <view class="w-120rpx h-120rpx rounded-full flex-center relative transition-all duration-700" :style="{ background: `conic-gradient(#0D9488 ${doneRate * 3.6}deg, #E2E8F0 ${doneRate * 3.6}deg)` }">
           <view class="w-88rpx h-88rpx rounded-full bg-white flex-center">
             <text class="text-28rpx font-700 text-success">{{ doneRate }}%</text>
           </view>
@@ -222,6 +222,8 @@ onShow(() => {
         <view class="flex-1">
           <text class="text-28rpx font-600 text-gray-900 block">任务完成率</text>
           <text class="text-24rpx text-gray-500 mt-4rpx block">{{ doneTasks }}/{{ totalTasks }} 已完成</text>
+          <text v-if="doneRate >= 80" class="text-22rpx text-success mt-4rpx block">表现优秀！</text>
+          <text v-else-if="doneRate >= 50" class="text-22rpx text-warning mt-4rpx block">继续加油</text>
         </view>
       </view>
 
