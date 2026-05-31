@@ -6,25 +6,32 @@ const props = withDefaults(defineProps<{
   task: TaskRecord
   showActions?: boolean
   showDesc?: boolean
+  selectable?: boolean
+  selected?: boolean
 }>(), {
   showActions: true,
   showDesc: false,
+  selectable: false,
+  selected: false,
 })
 
 const emit = defineEmits<{
   (e: 'click', task: TaskRecord): void
   (e: 'edit', task: TaskRecord): void
   (e: 'delete', task: TaskRecord): void
-  (e: 'statusChange', task: TaskRecord, newStatus: string): void
+  (e: 'statusChangeRequest', task: TaskRecord): void
+  (e: 'update:selected', value: boolean): void
 }>()
 
 const statusCycle = ['待接收', '进行中', '完成']
 
+/** P1-4: 状态切换改为 emit statusChangeRequest 事件（而非直接调用API） */
 function toggleStatus() {
-  const currentIdx = statusCycle.indexOf(props.task.task_state)
-  const nextIdx = (currentIdx + 1) % statusCycle.length
-  const nextStatus = statusCycle[nextIdx]
-  emit('statusChange', props.task, nextStatus)
+  emit('statusChangeRequest', props.task)
+}
+
+function onCheckboxTap() {
+  emit('update:selected', !props.selected)
 }
 
 const statusConfig = computed(() => {
@@ -58,12 +65,23 @@ const taskTypeIcon = computed(() => {
 <template>
   <view
     class="bg-white rounded-16rpx px-lg py-lg mb-md border border-gray-100 shadow-sm active:opacity-70 transition-opacity"
-    @tap="emit('click', task)"
+    :class="{ 'border-primary bg-primary/5': selectable && selected }"
+    @tap="selectable ? onCheckboxTap() : emit('click', task)"
   >
-    <!-- top row: task name + actions -->
+    <!-- top row: checkbox + task name + actions -->
     <view class="flex items-start gap-md">
+      <!-- P2-2: 多选 checkbox -->
+      <view v-if="selectable" class="mt-4rpx flex-shrink-0" @tap.stop="onCheckboxTap">
+        <view
+          class="w-40rpx h-40rpx rounded-8rpx border-2rpx flex-center transition-colors"
+          :class="selected ? 'bg-primary border-primary' : 'bg-white border-gray-300'"
+        >
+          <view v-if="selected" class="i-carbon-checkmark text-24rpx text-white" />
+        </view>
+      </view>
+
       <!-- status indicator -->
-      <view class="mt-4rpx flex-shrink-0">
+      <view v-else class="mt-4rpx flex-shrink-0">
         <view
           class="w-20rpx h-20rpx rounded-full flex-center"
           :style="{ backgroundColor: statusConfig.color + '15' }"
@@ -76,7 +94,7 @@ const taskTypeIcon = computed(() => {
       <view class="flex-1 min-w-0">
         <view class="flex items-center justify-between gap-sm">
           <text class="text-30rpx font-600 text-gray-900 truncate flex-1">{{ task.task_name }}</text>
-          <view v-if="showActions" class="flex items-center flex-shrink-0 gap-4rpx">
+          <view v-if="showActions && !selectable" class="flex items-center flex-shrink-0 gap-4rpx">
             <view
               class="w-56rpx h-56rpx rounded-12rpx flex-center active:bg-gray-100 transition-colors"
               @tap.stop="emit('edit', task)"

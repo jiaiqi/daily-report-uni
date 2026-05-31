@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useAuthStore } from '@/store/auth'
-import { deleteDaily, queryDailyById } from '@/api/daily'
+import { deleteDaily, queryDailyById, updateDaily } from '@/api/daily'
 import { handleError } from '@/utils/errorHandler'
 import { formatDate } from '@/utils/helpers'
+import { sanitizeHtml } from '@/utils/sanitize'
+import { TASK_STATES } from '@/utils/constants'
 import type { TaskRecord } from '@/api/types'
 
 const authStore = useAuthStore()
 const task = ref<TaskRecord | null>(null)
 const loading = ref(true)
+const statusChanging = ref(false)
 
 const statusConfig: Record<string, { badge: string, label: string, color: string }> = {
   '完成': { badge: 'badge-done', label: '完成', color: '#0D9488' },
@@ -27,6 +30,10 @@ function getWeekday(dateStr: string): string {
   const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
   return weekdays[date.getDay()]
 }
+
+// P0-2: 用 sanitizeHtml 过滤后通过 rich-text 渲染
+const safeTaskDesc = computed(() => sanitizeHtml(task.value?.task_desc || ''))
+const safeFinishDesc = computed(() => sanitizeHtml(task.value?.finish_desc || ''))
 
 async function loadTask(id: number) {
   loading.value = true
@@ -68,6 +75,38 @@ function handleDelete() {
   })
 }
 
+// P1-4: 状态 Tag 点击显示 ActionSheet 选择新状态
+function handleStatusTap() {
+  if (!task.value || statusChanging.value) return
+
+  const currentStatus = task.value.task_state
+  const items = TASK_STATES.filter((s) => s !== currentStatus)
+
+  uni.showActionSheet({
+    itemList: items,
+    success: async (res) => {
+      const newStatus = items[res.tapIndex]
+      await changeStatus(newStatus)
+    },
+  })
+}
+
+async function changeStatus(newStatus: string) {
+  if (!task.value || statusChanging.value) return
+  statusChanging.value = true
+  try {
+    await updateDaily(task.value.id!, { task_state: newStatus })
+    task.value.task_state = newStatus
+    uni.showToast({ title: `已切换为${newStatus}`, icon: 'success' })
+  }
+  catch (e: any) {
+    handleError(e, '状态切换失败')
+  }
+  finally {
+    statusChanging.value = false
+  }
+}
+
 onLoad((query: any) => {
   if (query?.id) {
     loadTask(Number(query.id))
@@ -89,22 +128,24 @@ onLoad((query: any) => {
 
     <view class="page-container pt-lg">
       <!-- loading skeleton -->
-      <view v-if="loading" class="flex flex-col gap-md">
-        <view class="card px-lg py-xl animate-pulse">
-          <view class="h-40rpx bg-gray-200 rounded w-3/4 mb-md" />
-          <view class="h-24rpx bg-gray-100 rounded w-1/2 mb-sm" />
-          <view class="h-24rpx bg-gray-100 rounded w-2/3" />
-        </view>
-      </view>
+      <skeleton-card v-if="loading" type="card" :count="2" />
 
       <!-- task detail -->
       <template v-else-if="task">
         <!-- status header -->
         <view class="bg-white rounded-16rpx px-xl py-xl mb-lg shadow-sm border border-gray-100">
           <view class="flex items-center justify-between mb-lg">
-            <text :class="getStatus(task.task_state).badge" class="text-24rpx">
-              {{ getStatus(task.task_state).label }}
-            </text>
+            <!-- P1-4: 状态 Tag 可点击切换 -->
+            <view
+              class="flex items-center gap-4rpx active:opacity-60 transition-opacity"
+              @tap="handleStatusTap"
+            >
+              <text :class="getStatus(task.task_state).badge" class="text-24rpx">
+                {{ getStatus(task.task_state).label }}
+              </text>
+              <view v-if="!statusChanging" class="i-carbon-chevron-down text-20rpx" :style="{ color: getStatus(task.task_state).color }" />
+              <view v-else class="i-carbon-circle-dash animate-spin text-20rpx text-gray-400" />
+            </view>
             <text class="text-24rpx text-gray-400">{{ task.execute_date }} {{ getWeekday(task.execute_date) }}</text>
           </view>
           <text class="text-36rpx font-700 text-gray-900 block mb-sm">{{ task.task_name }}</text>
@@ -140,16 +181,16 @@ onLoad((query: any) => {
           </view>
         </view>
 
-        <!-- task description -->
+        <!-- P0-2: task description with sanitizeHtml + rich-text -->
         <view v-if="task.task_desc" class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
           <text class="text-30rpx font-600 text-gray-900 block mb-lg">任务描述</text>
-          <view class="text-26rpx text-gray-700 leading-relaxed" style="white-space: pre-wrap;">{{ task.task_desc }}</view>
+          <rich-text :nodes="safeTaskDesc" class="text-26rpx text-gray-700 leading-relaxed" />
         </view>
 
-        <!-- finish description -->
+        <!-- P0-2: finish description with sanitizeHtml + rich-text -->
         <view v-if="task.finish_desc" class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
           <text class="text-30rpx font-600 text-gray-900 block mb-lg">完成描述</text>
-          <view class="text-26rpx text-gray-700 leading-relaxed" style="white-space: pre-wrap;">{{ task.finish_desc }}</view>
+          <rich-text :nodes="safeFinishDesc" class="text-26rpx text-gray-700 leading-relaxed" />
         </view>
 
         <!-- actions -->

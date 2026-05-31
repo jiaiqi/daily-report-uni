@@ -4,6 +4,7 @@ import { useAuthStore } from '@/store/auth'
 import { deleteDaily, queryDailyList } from '@/api/daily'
 import { handleError } from '@/utils/errorHandler'
 import { formatDate, getTodayStr } from '@/utils/helpers'
+import { useWorkloadGoal } from '@/composables/useWorkloadGoal'
 
 const authStore = useAuthStore()
 const tasks = ref<any[]>([])
@@ -12,12 +13,18 @@ const errorMsg = ref('')
 const today = getTodayStr()
 const paging = ref<any>(null)
 
+// 工时目标与进度
+const { goal, progress, checkReminder, setCurrentWorkload } = useWorkloadGoal()
+
 const totalWorkload = computed(() =>
   tasks.value.reduce((sum, t) => sum + (t.actual_workload || t.plan_workload || 0), 0),
 )
 const doneCount = computed(() => tasks.value.filter((t) => t.task_state === '完成').length)
 const doingCount = computed(() => tasks.value.filter((t) => t.task_state === '进行中').length)
 const pendingCount = computed(() => tasks.value.filter((t) => t.task_state === '待接收').length)
+
+// 监听工时变化，更新进度
+const workloadForProgress = computed(() => totalWorkload.value)
 
 async function loadData(pageNo: number = 1) {
   if (!authStore.isLoggedIn) {
@@ -27,8 +34,9 @@ async function loadData(pageNo: number = 1) {
   }
   errorMsg.value = ''
   try {
+    // P0-1: 使用今日日期而非"本周"
     const res = await queryDailyList({
-      dateCondition: '本周',
+      dateCondition: today,
       executorName: authStore.getCurrentUserName(),
       pageNo,
       pageSize: 50,
@@ -36,6 +44,11 @@ async function loadData(pageNo: number = 1) {
     tasks.value = res.list
     loading.value = false
     paging.value?.complete(res.list)
+
+    // P1-3: 更新工时进度并检查提醒
+    const currentWl = tasks.value.reduce((sum, t) => sum + (t.actual_workload || t.plan_workload || 0), 0)
+    setCurrentWorkload(currentWl)
+    checkReminder()
   }
   catch (e: any) {
     if (e.message !== 'LOGIN_EXPIRED') {
@@ -173,6 +186,15 @@ onShow(() => {
             variant="warning"
           />
         </view>
+
+        <!-- P1-3: 工时进度条 -->
+        <view v-if="authStore.isLoggedIn && totalWorkload > 0" class="mt-lg bg-white rounded-16rpx px-lg py-md shadow-sm border border-gray-100">
+          <workload-progress
+            :current="totalWorkload"
+            :goal="goal"
+            :show-label="true"
+          />
+        </view>
       </template>
 
       <!-- task list -->
@@ -187,22 +209,8 @@ onShow(() => {
           @action="handleLogin"
         />
 
-        <!-- loading skeleton -->
-        <view v-else-if="loading" class="flex flex-col gap-md">
-          <view v-for="i in 3" :key="i" class="bg-white rounded-16rpx px-lg py-lg border border-gray-100 shadow-sm animate-pulse">
-            <view class="flex items-center gap-md">
-              <view class="w-20rpx h-20rpx rounded-full bg-gray-200" />
-              <view class="flex-1">
-                <view class="h-30rpx bg-gray-200 rounded w-3/4 mb-8rpx" />
-                <view class="h-24rpx bg-gray-100 rounded w-1/2" />
-              </view>
-            </view>
-            <view class="flex items-center justify-between mt-md pt-md border-t border-gray-50">
-              <view class="h-22rpx bg-gray-100 rounded w-60rpx" />
-              <view class="h-22rpx bg-gray-100 rounded w-100rpx" />
-            </view>
-          </view>
-        </view>
+        <!-- P2-1: loading skeleton -->
+        <skeleton-card v-else-if="loading" type="card" :count="3" />
 
         <!-- error -->
         <view v-else-if="errorMsg" class="bg-red-50 border border-red-200 rounded-16rpx px-lg py-xl text-center">
