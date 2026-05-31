@@ -435,8 +435,8 @@ function goBack() {
           <view
             v-for="s in TASK_STATES"
             :key="s"
-            class="flex-1 py-sm text-center text-26rpx rounded-10rpx transition-all"
-            :class="form.task_state === s ? 'bg-white text-primary font-500 shadow-sm' : 'text-gray-500'"
+            class="flex-1 py-sm text-center text-26rpx rounded-10rpx transition-all duration-200"
+            :class="form.task_state === s ? 'bg-white text-primary font-500 shadow-sm' : 'text-gray-500 active:bg-gray-200'"
             @tap="form.task_state = s"
           >
             {{ s }}

@@ -292,7 +292,7 @@ onHide(() => {
               <view
                 v-for="f in DATE_FILTERS"
                 :key="f.value"
-                class="pill inline-block"
+                class="pill inline-block active:scale-95 transition-all duration-150"
                 :class="currentFilter === f.value ? 'pill-active' : 'pill-inactive'"
                 @tap="changeFilter(f.value)"
               >

@@ -115,7 +115,7 @@ function goBack() {
         <!-- username -->
         <view class="mb-lg">
           <text class="text-26rpx font-500 text-gray-700 mb-sm block">用户名</text>
-          <view class="input-field flex items-center">
+          <view class="input-field flex items-center focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/20">
             <view class="i-carbon-user text-28rpx text-gray-400 mr-sm" />
             <input
               v-model="username"
@@ -128,7 +128,7 @@ function goBack() {
         <!-- password -->
         <view class="mb-lg">
           <text class="text-26rpx font-500 text-gray-700 mb-sm block">密码</text>
-          <view class="input-field flex items-center">
+          <view class="input-field flex items-center focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/20">
             <view class="i-carbon-password text-28rpx text-gray-400 mr-sm" />
             <input
               v-model="password"

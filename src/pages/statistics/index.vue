@@ -166,7 +166,7 @@ onShow(() => {
         <view
           v-for="r in STAT_RANGES"
           :key="r.value"
-          class="pill"
+          class="pill active:scale-95 transition-all duration-150"
           :class="currentRange === r.value ? 'pill-active' : 'pill-inactive'"
           @tap="changeRange(r.value)"
         >
