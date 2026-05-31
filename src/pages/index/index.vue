@@ -172,24 +172,28 @@ onShow(() => {
             :value="totalWorkload.toFixed(1) + 'h'"
             label="今日工时"
             variant="primary"
+            compact
           />
           <stat-card
             icon="i-carbon-checkmark"
             :value="doneCount"
             label="已完成"
             variant="success"
+            compact
           />
           <stat-card
             icon="i-carbon-circle-dash"
             :value="doingCount"
             label="进行中"
             variant="warning"
+            compact
           />
           <stat-card
             icon="i-carbon-time"
             :value="pendingCount"
             label="待接收"
             variant="warning"
+            compact
           />
         </view>
 
