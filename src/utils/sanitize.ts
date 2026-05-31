@@ -8,7 +8,7 @@ const ALLOWED_TAGS = new Set([
   'p', 'br', 'b', 'i', 'u', 'strong', 'em', 'span',
   'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'ul', 'ol', 'li', 'a', 'img',
-  'table', 'tr', 'td', 'th',
+  'table', 'tr', 'td', 'th', 'thead', 'tbody', 'tfoot', 'caption',
 ])
 
 /** 允许的属性白名单及其值校验规则 */
@@ -16,10 +16,10 @@ const ALLOWED_ATTRS: Record<string, (value: string) => boolean> = {
   href: (v) => /^https?:\/\//i.test(v),
   src: (v) => /^https?:\/\//i.test(v),
   style: (v) => {
-    // 仅允许 color/background/font 相关样式
+    // 仅允许 color/background/font 相关样式，拒绝 url() 和 expression() 防 CSS 注入
     const safeProps = /^(color|background|font|text-align|text-decoration|font-size|font-weight|font-style|font-family|line-height|background-color)\s*:/i
     const declarations = v.split(';').map((d) => d.trim()).filter(Boolean)
-    return declarations.every((d) => safeProps.test(d))
+    return declarations.every((d) => safeProps.test(d) && !/url\s*\(|expression\s*\(/i.test(d))
   },
   class: () => true,
   target: () => true,
