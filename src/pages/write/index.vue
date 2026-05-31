@@ -423,13 +423,17 @@ function goBack() {
             v-if="showProjectSuggestions && filteredProjects.length > 0"
             class="absolute left-0 right-0 top-full mt-4rpx bg-white border border-gray-200 rounded-12rpx shadow-lg z-10 max-h-300rpx overflow-y-auto"
           >
+            <view class="px-md py-sm border-b border-gray-50">
+              <text class="text-22rpx text-gray-400">历史项目</text>
+            </view>
             <view
               v-for="name in filteredProjects"
               :key="name"
-              class="px-lg py-md text-26rpx text-gray-700 active:bg-gray-50 border-b border-gray-50 last:border-0"
+              class="px-lg py-md text-26rpx text-gray-700 active:bg-primary/5 border-b border-gray-50 last:border-0 flex items-center gap-sm"
               @tap="selectProject(name)"
             >
-              {{ name }}
+              <view class="i-carbon-folder text-22rpx text-gray-400" />
+              <text>{{ name }}</text>
             </view>
           </view>
         </view>

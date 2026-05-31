@@ -184,19 +184,31 @@ onShow(() => {
 
         <!-- info card -->
         <view class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
-          <text class="text-30rpx font-600 text-gray-900 block mb-lg">基本信息</text>
+          <view class="flex items-center gap-sm mb-lg">
+            <view class="i-carbon-information text-28rpx text-primary" />
+            <text class="text-30rpx font-600 text-gray-900">基本信息</text>
+          </view>
 
           <view class="flex items-center py-md border-b border-gray-50">
-            <text class="text-26rpx text-gray-500 w-160rpx">任务类型</text>
+            <view class="w-160rpx flex items-center gap-4rpx">
+              <view class="i-carbon-category text-22rpx text-gray-400" />
+              <text class="text-26rpx text-gray-500">任务类型</text>
+            </view>
             <text class="text-26rpx text-gray-900 flex-1">{{ task.task_type }}</text>
           </view>
           <view class="flex items-center py-md border-b border-gray-50">
-            <text class="text-26rpx text-gray-500 w-160rpx">计划工时</text>
+            <view class="w-160rpx flex items-center gap-4rpx">
+              <view class="i-carbon-time text-22rpx text-gray-400" />
+              <text class="text-26rpx text-gray-500">计划工时</text>
+            </view>
             <text class="text-26rpx text-gray-900 flex-1">{{ task.plan_workload }}h</text>
           </view>
           <view v-if="task.actual_workload" class="py-md border-b border-gray-50">
             <view class="flex items-center mb-sm">
-              <text class="text-26rpx text-gray-500 w-160rpx">实际工时</text>
+              <view class="w-160rpx flex items-center gap-4rpx">
+                <view class="i-carbon-timer text-22rpx text-gray-400" />
+                <text class="text-26rpx text-gray-500">实际工时</text>
+              </view>
               <text class="text-26rpx font-500 flex-1" :style="{ color: task.actual_workload > task.plan_workload ? '#DC2626' : task.actual_workload >= task.plan_workload ? '#0D9488' : '#D97706' }">
                 {{ task.actual_workload }}h
                 <text v-if="task.actual_workload > task.plan_workload" class="text-22rpx text-danger ml-xs">超标 +{{ (task.actual_workload - task.plan_workload).toFixed(1) }}h</text>
@@ -221,25 +233,37 @@ onShow(() => {
             </view>
           </view>
           <view class="flex items-center py-md border-b border-gray-50">
-            <text class="text-26rpx text-gray-500 w-160rpx">执行人</text>
+            <view class="w-160rpx flex items-center gap-4rpx">
+              <view class="i-carbon-user text-22rpx text-gray-400" />
+              <text class="text-26rpx text-gray-500">执行人</text>
+            </view>
             <text class="text-26rpx text-gray-900 flex-1">{{ task.rf_executor_real_name || '-' }}</text>
           </view>
           <view v-if="task.confirm_user_name" class="flex items-center py-md">
-            <text class="text-26rpx text-gray-500 w-160rpx">确认人</text>
+            <view class="w-160rpx flex items-center gap-4rpx">
+              <view class="i-carbon-identification text-22rpx text-gray-400" />
+              <text class="text-26rpx text-gray-500">确认人</text>
+            </view>
             <text class="text-26rpx text-gray-900 flex-1">{{ task.confirm_user_name }}</text>
           </view>
         </view>
 
         <!-- P0-2: task description with sanitizeHtml + rich-text -->
         <view class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
-          <text class="text-30rpx font-600 text-gray-900 block mb-lg">任务描述</text>
+          <view class="flex items-center gap-sm mb-lg">
+            <view class="i-carbon-document text-28rpx text-primary" />
+            <text class="text-30rpx font-600 text-gray-900">任务描述</text>
+          </view>
           <rich-text v-if="task.task_desc" :nodes="safeTaskDesc" class="text-26rpx text-gray-700 leading-relaxed" />
           <text v-else class="text-26rpx text-gray-400 italic">暂无描述</text>
         </view>
 
         <!-- P0-2: finish description with sanitizeHtml + rich-text -->
         <view v-if="task.task_state === '完成'" class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
-          <text class="text-30rpx font-600 text-gray-900 block mb-lg">完成描述</text>
+          <view class="flex items-center gap-sm mb-lg">
+            <view class="i-carbon-checkmark-outline text-28rpx text-success" />
+            <text class="text-30rpx font-600 text-gray-900">完成描述</text>
+          </view>
           <rich-text v-if="task.finish_desc" :nodes="safeFinishDesc" class="text-26rpx text-gray-700 leading-relaxed" />
           <text v-else class="text-26rpx text-gray-400 italic">暂无完成描述</text>
         </view>

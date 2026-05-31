@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { queryStatsData } from '@/api/daily'
 import { STAT_RANGES, TASK_TYPE_COLORS, TASK_STATE_COLORS, CHART_COLORS } from '@/utils/constants'
@@ -11,6 +11,7 @@ const data = ref<TaskRecord[]>([])
 const loading = ref(true)
 const errorMsg = ref('')
 const currentRange = ref('本周')
+const ringAnimated = ref(false) // 完成率环动画控制
 
 // P1-2: 工时趋势天数切换
 const TREND_RANGES = [
@@ -142,12 +143,18 @@ function changeTrendDays(days: number) {
 }
 
 onShow(() => {
+  ringAnimated.value = false
   if (authStore.isLoggedIn) {
     loadData()
   }
   else {
     loading.value = false
   }
+})
+
+// 数据加载完成后延迟启动环动画
+onMounted(() => {
+  setTimeout(() => { ringAnimated.value = true }, 100)
 })
 </script>
 
@@ -218,7 +225,7 @@ onShow(() => {
 
       <!-- 完成率进度环 -->
       <view v-if="totalTasks > 0" class="mt-lg bg-white rounded-16rpx px-xl py-lg shadow-sm border border-gray-100 flex items-center gap-lg">
-        <view class="w-120rpx h-120rpx rounded-full flex-center relative transition-all duration-700" :style="{ background: `conic-gradient(#0D9488 ${doneRate * 3.6}deg, #E2E8F0 ${doneRate * 3.6}deg)` }">
+        <view class="w-120rpx h-120rpx rounded-full flex-center relative transition-all duration-700" :style="{ background: `conic-gradient(#0D9488 ${ringAnimated ? doneRate * 3.6 : 0}deg, #E2E8F0 ${ringAnimated ? doneRate * 3.6 : 0}deg)` }">
           <view class="w-88rpx h-88rpx rounded-full bg-white flex-center">
             <text class="text-28rpx font-700 text-success">{{ doneRate }}%</text>
           </view>

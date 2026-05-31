@@ -86,7 +86,7 @@ const taskTypeIcon = computed(() => {
           class="w-20rpx h-20rpx rounded-full flex-center"
           :style="{ backgroundColor: statusConfig.color + '15' }"
         >
-          <view class="w-10rpx h-10rpx rounded-full" :class="statusConfig.dot" />
+          <view class="w-10rpx h-10rpx rounded-full" :class="[statusConfig.dot, task.task_state === '进行中' ? 'animate-pulse' : '']" />
         </view>
       </view>
 
