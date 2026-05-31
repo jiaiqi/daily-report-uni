@@ -26,8 +26,6 @@ const doingCount = computed(() => tasks.value.filter((t) => t.task_state === '�
 const pendingCount = computed(() => tasks.value.filter((t) => t.task_state === '待接收').length)
 const todayWeekday = computed(() => getWeekDayStr(today))
 
-// 监听工时变化，更新进度
-const workloadForProgress = computed(() => totalWorkload.value)
 
 async function loadData(pageNo: number = 1) {
   if (!authStore.isLoggedIn) {

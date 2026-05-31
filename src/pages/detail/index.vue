@@ -13,14 +13,14 @@ const task = ref<TaskRecord | null>(null)
 const loading = ref(true)
 const statusChanging = ref(false)
 
-const statusConfig: Record<string, { badge: string, label: string, color: string }> = {
-  '完成': { badge: 'badge-done', label: '完成', color: '#0D9488' },
-  '进行中': { badge: 'badge-doing', label: '进行中', color: '#2563EB' },
-  '待接收': { badge: 'badge-pending', label: '待接收', color: '#D97706' },
+const statusConfig: Record<string, { badge: string, label: string, color: string, bg: string }> = {
+  '完成': { badge: 'badge-done', label: '完成', color: '#0D9488', bg: 'rgba(13,148,136,0.1)' },
+  '进行中': { badge: 'badge-doing', label: '进行中', color: '#2563EB', bg: 'rgba(37,99,235,0.1)' },
+  '待接收': { badge: 'badge-pending', label: '待接收', color: '#D97706', bg: 'rgba(217,119,6,0.1)' },
 }
 
 function getStatus(state: string) {
-  return statusConfig[state] || { badge: 'badge-done', label: state || '未知', color: '#64748B' }
+  return statusConfig[state] || { badge: 'badge-done', label: state || '未知', color: '#64748B', bg: 'rgba(100,116,139,0.1)' }
 }
 
 // P0-2: 用 sanitizeHtml 过滤后通过 rich-text 渲染
@@ -136,10 +136,14 @@ onLoad((query: any) => {
               class="flex items-center gap-4rpx active:opacity-60 transition-opacity"
               @tap="handleStatusTap"
             >
-              <text :class="getStatus(task.task_state).badge" class="text-24rpx">
-                {{ getStatus(task.task_state).label }}
-              </text>
-              <view v-if="!statusChanging" class="i-carbon-chevron-down text-20rpx" :style="{ color: getStatus(task.task_state).color }" />
+              <view
+                class="px-lg py-4rpx rounded-full text-24rpx font-500 flex items-center gap-4rpx"
+                :style="{ backgroundColor: getStatus(task.task_state).bg, color: getStatus(task.task_state).color }"
+              >
+                <view class="w-12rpx h-12rpx rounded-full" :style="{ backgroundColor: getStatus(task.task_state).color }" />
+                <text>{{ getStatus(task.task_state).label }}</text>
+              </view>
+              <view v-if="!statusChanging" class="i-carbon-chevron-down text-20rpx text-gray-400" />
               <view v-else class="i-carbon-circle-dash animate-spin text-20rpx text-gray-400" />
             </view>
             <text class="text-24rpx text-gray-400">{{ task.execute_date }} {{ getWeekDayStr(task.execute_date) }}</text>

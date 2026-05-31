@@ -461,14 +461,21 @@ function goBack() {
       </view>
 
       <!-- submit -->
-      <button
-        class="btn-primary w-full h-88rpx flex-center text-white mt-xl mb-xl"
-        :disabled="submitting"
-        @tap="handleSubmit"
-      >
-        <view v-if="submitting" class="i-carbon-circle-dash animate-spin text-32rpx mr-sm" />
-        <text>{{ submitting ? '提交中...' : '提交' }}</text>
-      </button>
+      <view class="mt-xl pt-xl border-t border-gray-100">
+        <button
+          class="btn-primary w-full h-96rpx flex-center text-white text-30rpx font-600 rounded-16rpx"
+          :disabled="submitting"
+          :class="submitting ? 'opacity-60' : 'active:opacity-80'"
+          @tap="handleSubmit"
+        >
+          <view v-if="submitting" class="i-carbon-circle-dash animate-spin text-32rpx mr-sm" />
+          <text>{{ submitting ? '提交中...' : isEdit ? '更新日报' : '提交日报' }}</text>
+        </button>
+        <text v-if="hasDraft && !isEdit" class="text-22rpx text-gray-400 text-center block mt-md">
+          <view class="i-carbon-save text-20rpx mr-4rpx inline-block" />
+          草稿已自动保存
+        </text>
+      </view>
       </view><!-- /page-container-narrow -->
     </scroll-view>
   </view>

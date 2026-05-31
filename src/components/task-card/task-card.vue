@@ -37,13 +37,13 @@ function onCheckboxTap() {
 const statusConfig = computed(() => {
   switch (props.task.task_state) {
     case '完成':
-      return { dot: 'bg-success', badge: 'badge-done', label: '完成', color: '#0D9488' }
+      return { dot: 'bg-success', color: '#0D9488', bg: 'rgba(13,148,136,0.1)', label: '完成' }
     case '进行中':
-      return { dot: 'bg-primary', badge: 'badge-doing', label: '进行中', color: '#2563EB' }
+      return { dot: 'bg-primary', color: '#2563EB', bg: 'rgba(37,99,235,0.1)', label: '进行中' }
     case '待接收':
-      return { dot: 'bg-warning', badge: 'badge-pending', label: '待接收', color: '#D97706' }
+      return { dot: 'bg-warning', color: '#D97706', bg: 'rgba(217,119,6,0.1)', label: '待接收' }
     default:
-      return { dot: 'bg-gray-400', badge: 'badge-done', label: props.task.task_state || '未知', color: '#64748B' }
+      return { dot: 'bg-gray-400', color: '#64748B', bg: 'rgba(100,116,139,0.1)', label: props.task.task_state || '未知' }
   }
 })
 
@@ -143,8 +143,14 @@ const taskTypeIcon = computed(() => {
         class="flex items-center gap-4rpx active:opacity-60 transition-opacity"
         @tap.stop="toggleStatus"
       >
-        <text :class="statusConfig.badge">{{ statusConfig.label }}</text>
-        <view class="i-carbon-chevron-right text-20rpx" :style="{ color: statusConfig.color }" />
+        <view
+          class="px-md py-2rpx rounded-full text-22rpx font-500 flex items-center gap-4rpx"
+          :style="{ backgroundColor: statusConfig.bg, color: statusConfig.color }"
+        >
+          <view class="w-10rpx h-10rpx rounded-full" :class="statusConfig.dot" />
+          <text>{{ statusConfig.label }}</text>
+        </view>
+        <view class="i-carbon-chevron-right text-18rpx text-gray-300" />
       </view>
       <text class="text-22rpx text-gray-400">{{ task.execute_date }}</text>
     </view>
