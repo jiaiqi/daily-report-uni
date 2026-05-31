@@ -1,12 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { UserInfo } from '@/api/types'
-
-interface LoginResponse {
-  ticket: string
-  userInfo: UserInfo
-  otherTenants?: Array<{ tenant_name: string; tenant_id: string }>
-}
+import type { UserInfo, LoginResponse } from '@/api/types'
 
 export const useAuthStore = defineStore('auth', () => {
   const ticket = ref(uni.getStorageSync('bx_auth_ticket_session') || uni.getStorageSync('bx_auth_ticket') || '')

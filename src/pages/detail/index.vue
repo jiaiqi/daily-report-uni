@@ -48,6 +48,10 @@ async function loadTask(id: number) {
   }
 }
 
+function goBack() {
+  uni.navigateBack()
+}
+
 function goEdit() {
   if (task.value) {
     uni.navigateTo({ url: `/pages/write/index?id=${task.value.id}` })
@@ -119,7 +123,7 @@ onLoad((query: any) => {
     <!-- nav -->
     <view class="bg-white border-b border-gray-100">
       <view class="page-container flex items-center pt-lg pb-md">
-        <view class="w-60rpx h-60rpx flex-center active:opacity-60" @tap="uni.navigateBack()">
+        <view class="w-60rpx h-60rpx flex-center active:opacity-60" @tap="goBack">
           <view class="i-carbon-arrow-left text-36rpx text-gray-700" />
         </view>
         <text class="text-36rpx font-600 text-gray-900 flex-1 text-center mr-60rpx">日报详情</text>
@@ -217,7 +221,7 @@ onLoad((query: any) => {
         v-else-if="!loading"
         title="日报不存在或已被删除"
         action-text="返回列表"
-        @action="uni.navigateBack()"
+        @action="goBack"
       />
     </view>
   </view>
