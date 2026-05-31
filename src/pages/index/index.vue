@@ -6,8 +6,10 @@ import { handleError } from '@/utils/errorHandler'
 import { formatDate, getTodayStr } from '@/utils/helpers'
 import { useWorkloadGoal } from '@/composables/useWorkloadGoal'
 
+import type { TaskRecord } from '@/api/types'
+
 const authStore = useAuthStore()
-const tasks = ref<any[]>([])
+const tasks = ref<TaskRecord[]>([])
 const loading = ref(true)
 const errorMsg = ref('')
 const today = getTodayStr()
@@ -21,7 +23,6 @@ const totalWorkload = computed(() =>
 )
 const doneCount = computed(() => tasks.value.filter((t) => t.task_state === '完成').length)
 const doingCount = computed(() => tasks.value.filter((t) => t.task_state === '进行中').length)
-const pendingCount = computed(() => tasks.value.filter((t) => t.task_state === '待接收').length)
 
 // 监听工时变化，更新进度
 const workloadForProgress = computed(() => totalWorkload.value)

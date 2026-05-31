@@ -222,15 +222,17 @@ async function batchDelete() {
 }
 
 // P2-3: 接收 write 页的 $emit 事件，高亮1.5秒
+function onReportCreated(data: any) {
+  if (data?.task_name) {
+    highlightTaskName.value = data.task_name
+    setTimeout(() => {
+      highlightTaskName.value = ''
+    }, 1500)
+  }
+}
+
 function setupHighlightListener() {
-  uni.$on('daily_report_created', (data: any) => {
-    if (data?.task_name) {
-      highlightTaskName.value = data.task_name
-      setTimeout(() => {
-        highlightTaskName.value = ''
-      }, 1500)
-    }
-  })
+  uni.$on('daily_report_created', onReportCreated)
 }
 
 onShow(() => {
@@ -241,7 +243,7 @@ onShow(() => {
 })
 
 onHide(() => {
-  uni.$off('daily_report_created')
+  uni.$off('daily_report_created', onReportCreated)
 })
 </script>
 

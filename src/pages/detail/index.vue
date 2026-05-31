@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { deleteDaily, queryDailyById, updateDaily } from '@/api/daily'
 import { handleError } from '@/utils/errorHandler'
-import { formatDate } from '@/utils/helpers'
+import { formatDate, getWeekDayStr } from '@/utils/helpers'
 import { sanitizeHtml } from '@/utils/sanitize'
 import { TASK_STATES } from '@/utils/constants'
 import type { TaskRecord } from '@/api/types'
@@ -21,14 +21,6 @@ const statusConfig: Record<string, { badge: string, label: string, color: string
 
 function getStatus(state: string) {
   return statusConfig[state] || { badge: 'badge-done', label: state || '未知', color: '#64748B' }
-}
-
-function getWeekday(dateStr: string): string {
-  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-  const parts = dateStr.split('-')
-  if (parts.length !== 3) return ''
-  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
-  return weekdays[date.getDay()]
 }
 
 // P0-2: 用 sanitizeHtml 过滤后通过 rich-text 渲染
@@ -150,7 +142,7 @@ onLoad((query: any) => {
               <view v-if="!statusChanging" class="i-carbon-chevron-down text-20rpx" :style="{ color: getStatus(task.task_state).color }" />
               <view v-else class="i-carbon-circle-dash animate-spin text-20rpx text-gray-400" />
             </view>
-            <text class="text-24rpx text-gray-400">{{ task.execute_date }} {{ getWeekday(task.execute_date) }}</text>
+            <text class="text-24rpx text-gray-400">{{ task.execute_date }} {{ getWeekDayStr(task.execute_date) }}</text>
           </view>
           <text class="text-36rpx font-700 text-gray-900 block mb-sm">{{ task.task_name }}</text>
           <view v-if="task.project_name" class="flex items-center gap-sm mt-md">
