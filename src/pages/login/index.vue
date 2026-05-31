@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { login, switchTenant } from '@/api/daily'
 import type { TenantInfo } from '@/api/types'
@@ -13,6 +13,11 @@ const errorMsg = ref('')
 const isTenantSelectMode = ref(false)
 const tenantList = ref<TenantInfo[]>([])
 let loginResult: any = null
+
+const canGoBack = computed(() => {
+  const pages = getCurrentPages()
+  return pages.length > 1
+})
 
 async function handleLogin() {
   if (!username.value.trim()) {
@@ -91,7 +96,7 @@ function goBack() {
   <view class="min-h-screen flex flex-col" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 50%, #1E40AF 100%);">
     <!-- header -->
     <view class="px-lg pt-xl pb-32rpx">
-      <view v-if="getCurrentPages().length > 1" class="w-60rpx h-60rpx rounded-full bg-white/20 flex-center mb-lg" @tap="goBack">
+      <view v-if="canGoBack" class="w-60rpx h-60rpx rounded-full bg-white/20 flex-center mb-lg" @tap="goBack">
         <view class="i-carbon-arrow-left text-32rpx text-white" />
       </view>
       <view class="flex items-center gap-md mb-sm">
