@@ -16,7 +16,7 @@ const today = getTodayStr()
 const paging = ref<any>(null)
 
 // 工时目标与进度
-const { goal, progress, checkReminder, setCurrentWorkload } = useWorkloadGoal()
+const { goal, progress, checkReminder, setCurrentWorkload, updateGoal } = useWorkloadGoal()
 
 const totalWorkload = computed(() =>
   tasks.value.reduce((sum, t) => sum + (t.actual_workload || t.plan_workload || 0), 0),
@@ -44,6 +44,19 @@ const workloadTip = computed(() => {
   if (percent >= 80) return '即将达标，加油'
   return '今日还需努力'
 })
+
+// 设置工时目标
+function handleSetGoal() {
+  const GOAL_OPTIONS = [6, 7, 8, 9, 10]
+  uni.showActionSheet({
+    itemList: GOAL_OPTIONS.map(h => `${h}小时/天`),
+    success: (res) => {
+      const newGoal = GOAL_OPTIONS[res.tapIndex]
+      updateGoal(newGoal)
+      uni.showToast({ title: `目标已设为${newGoal}h`, icon: 'success' })
+    },
+  })
+}
 
 async function loadData(pageNo: number = 1) {
   if (!authStore.isLoggedIn) {
@@ -219,12 +232,19 @@ onShow(() => {
           />
         </view>
 
-        <!-- P1-3: 工时进度条 -->
-        <view v-if="authStore.isLoggedIn && totalWorkload > 0" class="mt-lg bg-white rounded-16rpx px-lg py-md shadow-sm border border-gray-100">
+        <!-- P1-3: 工时进度条（点击可设置目标） -->
+        <view v-if="authStore.isLoggedIn && totalWorkload > 0" class="mt-lg bg-white rounded-16rpx px-lg py-md shadow-sm border border-gray-100 active:bg-gray-50 transition-colors" @tap="handleSetGoal">
+          <view class="flex items-center justify-between mb-4rpx">
+            <text class="text-24rpx text-gray-500">今日工时进度</text>
+            <view class="flex items-center gap-4rpx">
+              <view class="i-carbon-settings text-18rpx text-gray-300" />
+              <text class="text-20rpx text-gray-300">设置目标</text>
+            </view>
+          </view>
           <workload-progress
             :current="totalWorkload"
             :goal="goal"
-            :show-label="true"
+            :show-label="false"
           />
         </view>
       </template>
