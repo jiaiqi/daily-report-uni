@@ -40,9 +40,9 @@ const barWidth = computed(() => `${Math.min(progress.value.percent, 100)}%`)
     <!-- status text -->
     <view v-if="showLabel" class="flex items-center justify-between mt-8rpx">
       <text class="text-22rpx" :style="{ color: progress.color }">
-        {{ progress.percent >= 100 ? '已达标' : progress.percent >= 80 ? '接近达标' : '工时不足' }}
+        {{ progress.percent > 100 ? '已超标' : progress.percent >= 100 ? '已达标' : progress.percent >= 80 ? '接近达标' : '工时不足' }}
       </text>
-      <text class="text-22rpx text-gray-400">{{ progress.percent }}%</text>
+      <text class="text-22rpx text-gray-400">{{ Math.min(progress.percent, 999) }}%</text>
     </view>
   </view>
 </template>

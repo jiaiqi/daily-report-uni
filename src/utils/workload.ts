@@ -80,12 +80,17 @@ export function setWorkloadGoal(hours: number): void {
  * @returns 进度信息（百分比、状态、颜色）
  */
 export function getWorkloadProgress(current: number, goal: number): WorkloadProgress {
-  const percent = goal > 0 ? Math.min(Math.round((current / goal) * 100), 100) : 0
+  const percent = goal > 0 ? Math.round((current / goal) * 100) : 0
 
   let status: WorkloadProgress['status'] = 'primary'
   let color = '#2563EB'
 
-  if (percent >= 100) {
+  if (percent > 100) {
+    // 超标：工时超过目标
+    status = 'primary'
+    color = '#2563EB'
+  }
+  else if (percent >= 100) {
     status = 'success'
     color = '#0D9488'
   }
