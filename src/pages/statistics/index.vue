@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import { queryStatsData } from '@/api/daily'
-import { STAT_RANGES } from '@/utils/constants'
+import { STAT_RANGES, TASK_TYPE_COLORS, TASK_STATE_COLORS, CHART_COLORS } from '@/utils/constants'
+import { getDateRangeArray } from '@/utils/helpers'
 import type { TaskRecord } from '@/api/types'
 
 const authStore = useAuthStore()
@@ -10,6 +11,14 @@ const data = ref<TaskRecord[]>([])
 const loading = ref(true)
 const errorMsg = ref('')
 const currentRange = ref('本周')
+
+// P1-2: 工时趋势天数切换
+const TREND_RANGES = [
+  { label: '7天', value: 7 },
+  { label: '14天', value: 14 },
+  { label: '30天', value: 30 },
+]
+const trendDays = ref(14)
 
 const totalWorkload = computed(() =>
   data.value.reduce((sum, t) => sum + (t.actual_workload || t.plan_workload || 0), 0),
@@ -20,47 +29,85 @@ const doneRate = computed(() =>
   totalTasks.value > 0 ? Math.round((doneTasks.value / totalTasks.value) * 100) : 0,
 )
 
-// Task type distribution
-const typeDist = computed(() => {
+// P1-2: 任务类型分布 - ring 图数据
+const typeRingData = computed(() => {
   const map: Record<string, number> = {}
   for (const t of data.value) {
     const tt = t.task_type || '其他'
     map[tt] = (map[tt] || 0) + 1
   }
-  return Object.entries(map)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
+  const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 6)
+  return {
+    series: sorted.map(([name, count]) => ({
+      name,
+      data: count,
+      color: TASK_TYPE_COLORS[name] || '#8B5CF6',
+    })),
+  }
 })
 
-// Status distribution
-const statusDist = computed(() => {
+// P1-2: 状态分布 - ring 图数据
+const statusRingData = computed(() => {
   const map: Record<string, number> = {}
   for (const t of data.value) {
     const ts = t.task_state || '待接收'
     map[ts] = (map[ts] || 0) + 1
   }
-  return [
-    { name: '完成', count: map['完成'] || 0, color: '#0D9488' },
-    { name: '进行中', count: map['进行中'] || 0, color: '#2563EB' },
-    { name: '待接收', count: map['待接收'] || 0, color: '#D97706' },
-  ]
+  return {
+    series: [
+      { name: '完成', data: map['完成'] || 0, color: TASK_STATE_COLORS['完成'] },
+      { name: '进行中', data: map['进行中'] || 0, color: TASK_STATE_COLORS['进行中'] },
+      { name: '待接收', data: map['待接收'] || 0, color: TASK_STATE_COLORS['待接收'] },
+    ],
+  }
 })
 
-// Project top 10
-const projectTop = computed(() => {
+// P1-2: 工时趋势折线图数据 - 前端按 execute_date 聚合，缺失天补零
+const trendLineData = computed(() => {
+  const dateArray = getDateRangeArray(trendDays.value)
+
+  // 按日期聚合实际工时
+  const dateMap: Record<string, number> = {}
+  for (const t of data.value) {
+    const dateStr = t.execute_date || ''
+    if (!dateStr) continue
+    dateMap[dateStr] = (dateMap[dateStr] || 0) + (t.actual_workload || t.plan_workload || 0)
+  }
+
+  // 补零
+  const categories: string[] = []
+  const seriesData: number[] = []
+  for (const dateStr of dateArray) {
+    const parts = dateStr.split('-')
+    categories.push(`${parseInt(parts[1])}/${parseInt(parts[2])}`)
+    seriesData.push(Number((dateMap[dateStr] || 0).toFixed(1)))
+  }
+
+  return {
+    categories,
+    series: [{
+      name: '实际工时',
+      data: seriesData,
+    }],
+  }
+})
+
+// P1-2: 项目工时 Top10 - column 图数据
+const projectColumnData = computed(() => {
   const map: Record<string, number> = {}
   for (const t of data.value) {
     const pn = t.project_name || '未分类'
     map[pn] = (map[pn] || 0) + (t.actual_workload || t.plan_workload || 0)
   }
-  return Object.entries(map)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 10)
+  const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 10)
+  return {
+    categories: sorted.map(([name]) => name.length > 6 ? name.substring(0, 6) + '..' : name),
+    series: [{
+      name: '工时',
+      data: sorted.map(([, val]) => Number(val.toFixed(1))),
+    }],
+  }
 })
-
-const maxProjectWorkload = computed(() =>
-  projectTop.value.length > 0 ? projectTop.value[0][1] : 1,
-)
 
 async function loadData() {
   loading.value = true
@@ -81,6 +128,10 @@ async function loadData() {
 function changeRange(value: string) {
   currentRange.value = value
   loadData()
+}
+
+function changeTrendDays(days: number) {
+  trendDays.value = days
 }
 
 onShow(() => {
@@ -146,12 +197,8 @@ onShow(() => {
         @action="authStore.navigateToLogin()"
       />
 
-      <!-- loading -->
-      <view v-else-if="loading" class="mt-xl flex flex-col gap-md">
-        <view v-for="i in 3" :key="i" class="card px-lg py-md animate-pulse">
-          <view class="h-200rpx bg-gray-100 rounded" />
-        </view>
-      </view>
+      <!-- P2-1: loading skeleton -->
+      <skeleton-card v-else-if="loading" type="chart" :count="4" />
 
       <!-- error -->
       <view v-else-if="errorMsg" class="mt-xl bg-red-50 border border-red-200 rounded-16rpx px-lg py-xl text-center">
@@ -167,72 +214,68 @@ onShow(() => {
 
       <!-- charts (only when data loaded) -->
       <template v-else>
-        <!-- task type distribution -->
+        <!-- P1-2: 任务类型分布 ring 图 -->
         <view class="mt-xl">
           <text class="section-title block">任务类型分布</text>
           <view class="card px-lg py-lg">
-            <view
-              v-for="item in typeDist"
-              :key="item[0]"
-              class="flex items-center justify-between py-sm"
-            >
-              <text class="text-26rpx text-gray-700">{{ item[0] }}</text>
-              <view class="flex items-center gap-sm flex-1 ml-lg">
-                <view class="h-16rpx rounded-full bg-primary/20 flex-1" style="max-width: 300rpx;">
-                  <view
-                    class="h-full rounded-full bg-primary"
-                    :style="{ width: `${(item[1] / totalTasks) * 100}%` }"
-                  />
-                </view>
-                <text class="text-24rpx text-gray-500 w-60rpx text-right">{{ item[1] }}</text>
-              </view>
-            </view>
+            <chart-wrapper
+              type="ring"
+              :chart-data="typeRingData"
+              :height="350"
+              :loading="false"
+            />
           </view>
         </view>
 
-        <!-- status distribution -->
+        <!-- P1-2: 状态分布 ring 图 -->
         <view class="mt-xl">
           <text class="section-title block">任务状态分布</text>
           <view class="card px-lg py-lg">
-            <view class="responsive-grid-3">
-              <view
-                v-for="item in statusDist"
-                :key="item.name"
-                class="flex flex-col items-center py-md"
-              >
-                <view
-                  class="w-80rpx h-80rpx rounded-full flex-center mb-sm"
-                  :style="{ backgroundColor: item.color + '20' }"
-                >
-                  <text class="text-36rpx font-700" :style="{ color: item.color }">{{ item.count }}</text>
-                </view>
-                <text class="text-24rpx text-gray-500">{{ item.name }}</text>
-              </view>
-            </view>
+            <chart-wrapper
+              type="ring"
+              :chart-data="statusRingData"
+              :height="350"
+              :loading="false"
+            />
           </view>
         </view>
 
-        <!-- project top 10 -->
+        <!-- P1-2: 工时趋势折线图 -->
+        <view class="mt-xl">
+          <view class="flex items-center justify-between">
+            <text class="section-title">工时趋势</text>
+            <view class="flex gap-xs">
+              <view
+                v-for="tr in TREND_RANGES"
+                :key="tr.value"
+                class="px-sm py-4rpx rounded-8rpx text-22rpx transition-colors"
+                :class="trendDays === tr.value ? 'bg-primary/10 text-primary font-500' : 'text-gray-400'"
+                @tap="changeTrendDays(tr.value)"
+              >
+                {{ tr.label }}
+              </view>
+            </view>
+          </view>
+          <view class="card px-lg py-lg">
+            <chart-wrapper
+              type="line"
+              :chart-data="trendLineData"
+              :height="300"
+              :loading="false"
+            />
+          </view>
+        </view>
+
+        <!-- P1-2: 项目工时 Top10 column 图 -->
         <view class="mt-xl mb-xl">
           <text class="section-title block">项目工时 Top10</text>
           <view class="card px-lg py-lg">
-            <view
-              v-for="(item, idx) in projectTop"
-              :key="item[0]"
-              class="flex items-center py-sm"
-            >
-              <text class="text-24rpx text-gray-400 w-40rpx">{{ idx + 1 }}</text>
-              <text class="text-26rpx text-gray-700 flex-1 ml-sm truncate">{{ item[0] }}</text>
-              <view class="flex-1 mx-md">
-                <view class="h-16rpx rounded-full bg-primary/20">
-                  <view
-                    class="h-full rounded-full bg-primary"
-                    :style="{ width: `${(item[1] / maxProjectWorkload) * 100}%` }"
-                  />
-                </view>
-              </view>
-              <text class="text-24rpx text-gray-500 w-80rpx text-right">{{ item[1].toFixed(1) }}h</text>
-            </view>
+            <chart-wrapper
+              type="column"
+              :chart-data="projectColumnData"
+              :height="300"
+              :loading="false"
+            />
           </view>
         </view>
       </template>

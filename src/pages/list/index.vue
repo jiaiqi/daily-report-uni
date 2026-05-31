@@ -16,6 +16,16 @@ const total = ref(0)
 const pageSize = 30
 const paging = ref<any>(null)
 
+// P1-4: 状态切换防重复
+const statusChangingIds = ref<Set<number>>(new Set())
+
+// P2-2: 多选模式
+const multiSelectMode = ref(false)
+const selectedIds = ref<Set<number>>(new Set())
+
+// P2-3: 新建卡片高亮
+const highlightTaskName = ref('')
+
 const totalWorkload = computed(() =>
   tasks.value.reduce((sum, t) => sum + (t.actual_workload || t.plan_workload || 0), 0),
 )
@@ -49,6 +59,16 @@ function isToday(dateStr: string): boolean {
   const m = String(now.getMonth() + 1).padStart(2, '0')
   const d = String(now.getDate()).padStart(2, '0')
   return dateStr === `${y}-${m}-${d}`
+}
+
+/** 检查某个任务是否被选中 */
+function isTaskSelected(task: TaskRecord): boolean {
+  return selectedIds.value.has(task.id!)
+}
+
+/** P2-3: 检查任务是否高亮 */
+function isTaskHighlighted(task: TaskRecord): boolean {
+  return !!highlightTaskName.value && task.task_name === highlightTaskName.value
 }
 
 async function loadData(pageNo: number = 1) {
@@ -92,14 +112,17 @@ function changeFilter(value: string) {
 }
 
 function goDetail(task: TaskRecord) {
+  if (multiSelectMode.value) return
   uni.navigateTo({ url: `/pages/detail/index?id=${task.id}` })
 }
 
 function goEdit(task: TaskRecord) {
+  if (multiSelectMode.value) return
   uni.navigateTo({ url: `/pages/write/index?id=${task.id}` })
 }
 
 async function handleDelete(task: TaskRecord) {
+  if (multiSelectMode.value) return
   uni.showModal({
     title: '确认删除',
     content: `确定要删除「${task.task_name}」吗？`,
@@ -119,26 +142,111 @@ async function handleDelete(task: TaskRecord) {
   })
 }
 
-async function handleStatusChange(task: TaskRecord, newStatus: string) {
-  try {
-    await updateDaily(task.id!, { task_state: newStatus })
-    uni.showToast({ title: `已切换为${newStatus}`, icon: 'success' })
-    paging.value?.refresh()
+// P1-4: 状态切换加 loading 防重复 + toast 确认
+async function handleStatusChangeRequest(task: TaskRecord) {
+  if (statusChangingIds.value.has(task.id!)) return
+
+  const statusOptions = ['待接收', '进行中', '完成'].filter(s => s !== task.task_state)
+
+  uni.showActionSheet({
+    itemList: statusOptions,
+    success: async (res) => {
+      const newStatus = statusOptions[res.tapIndex]
+      statusChangingIds.value.add(task.id!)
+      try {
+        await updateDaily(task.id!, { task_state: newStatus })
+        uni.showToast({ title: `已切换为${newStatus}`, icon: 'success' })
+        paging.value?.refresh()
+      }
+      catch (e: any) {
+        handleError(e, '状态切换失败')
+      }
+      finally {
+        statusChangingIds.value.delete(task.id!)
+      }
+    },
+  })
+}
+
+// P2-2: 长按进入多选模式
+function handleLongPress(task: TaskRecord) {
+  multiSelectMode.value = true
+  selectedIds.value = new Set([task.id!])
+}
+
+// P2-2: checkbox 选择
+function handleSelectChange(task: TaskRecord, selected: boolean) {
+  if (selected) {
+    selectedIds.value.add(task.id!)
   }
-  catch (e: any) {
-    handleError(e, '操作失败')
+  else {
+    selectedIds.value.delete(task.id!)
   }
+  // 需要触发响应式更新
+  selectedIds.value = new Set(selectedIds.value)
+}
+
+// P2-2: 取消多选
+function cancelMultiSelect() {
+  multiSelectMode.value = false
+  selectedIds.value = new Set()
+}
+
+// P2-2: 批量删除
+async function batchDelete() {
+  if (selectedIds.value.size === 0) return
+
+  uni.showModal({
+    title: '确认批量删除',
+    content: `确定要删除选中的 ${selectedIds.value.size} 条记录吗？`,
+    confirmColor: '#DC2626',
+    success: async (res) => {
+      if (res.confirm) {
+        try {
+          // 串行调用 deleteDaily
+          const ids = Array.from(selectedIds.value)
+          for (const id of ids) {
+            await deleteDaily(id)
+          }
+          uni.showToast({ title: '批量删除成功', icon: 'success' })
+          cancelMultiSelect()
+          paging.value?.refresh()
+        }
+        catch (e: any) {
+          handleError(e, '批量删除失败')
+          paging.value?.refresh()
+        }
+      }
+    },
+  })
+}
+
+// P2-3: 接收 write 页的 $emit 事件，高亮1.5秒
+function setupHighlightListener() {
+  uni.$on('daily_report_created', (data: any) => {
+    if (data?.task_name) {
+      highlightTaskName.value = data.task_name
+      setTimeout(() => {
+        highlightTaskName.value = ''
+      }, 1500)
+    }
+  })
 }
 
 onShow(() => {
   if (paging.value) {
     paging.value?.refresh()
   }
+  setupHighlightListener()
+})
+
+onHide(() => {
+  uni.$off('daily_report_created')
 })
 </script>
 
 <template>
-  <view class="min-h-screen pb-safe" style="background: linear-gradient(180deg, #2563EB 0%, #EFF6FF 40%, #F8FAFC 40%);">
+  <view class="min-h-screen pb-safe" :class="multiSelectMode ? 'pb-180rpx' : ''" style="background: linear-gradient(180deg, #2563EB 0%, #EFF6FF 40%, #F8FAFC 40%);">
     <!-- nav -->
     <view class="page-container">
       <view class="flex items-center justify-between pt-lg pb-md">
@@ -290,12 +398,17 @@ onShow(() => {
               v-for="(task, taskIdx) in group.tasks"
               :key="task.id"
               :task="task"
+              :selectable="multiSelectMode"
+              :selected="isTaskSelected(task)"
               class="fade-in"
+              :class="{ 'ring-2rpx ring-primary/50 bg-primary/5': isTaskHighlighted(task) }"
               :style="{ animationDelay: `${groupIdx * 50 + taskIdx * 30}ms` }"
               @click="goDetail(task)"
               @edit="goEdit(task)"
               @delete="handleDelete(task)"
-              @status-change="handleStatusChange(task, $event)"
+              @status-change-request="handleStatusChangeRequest(task)"
+              @update:selected="(val: boolean) => handleSelectChange(task, val)"
+              @longpress="handleLongPress(task)"
             />
           </view>
         </view>
@@ -306,5 +419,13 @@ onShow(() => {
         />
       </template>
     </z-paging>
+
+    <!-- P2-2: 批量操作浮动栏 -->
+    <batch-action-bar
+      :selected-count="selectedIds.size"
+      :visible="multiSelectMode"
+      @delete="batchDelete"
+      @cancel="cancelMultiSelect"
+    />
   </view>
 </template>
