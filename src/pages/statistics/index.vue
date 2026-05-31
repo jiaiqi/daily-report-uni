@@ -29,6 +29,13 @@ const doneRate = computed(() =>
   totalTasks.value > 0 ? Math.round((doneTasks.value / totalTasks.value) * 100) : 0,
 )
 
+// 日均工时：按不同日期计算
+const uniqueDates = computed(() => new Set(data.value.map(t => t.execute_date)).size)
+const avgDailyWorkload = computed(() => {
+  if (uniqueDates.value === 0) return 0
+  return Number((totalWorkload.value / uniqueDates.value).toFixed(1))
+})
+
 // P1-2: 任务类型分布 - ring 图数据
 const typeRingData = computed(() => {
   const map: Record<string, number> = {}
@@ -187,6 +194,22 @@ onShow(() => {
           label="总任务"
           variant="warning"
         />
+      </view>
+
+      <!-- 日均工时 + 工作天数 -->
+      <view v-if="totalTasks > 0" class="mt-lg bg-white rounded-16rpx px-lg py-lg shadow-sm border border-gray-100 flex items-center gap-lg">
+        <view class="w-72rpx h-72rpx rounded-16rpx bg-primary/10 flex-center flex-shrink-0">
+          <view class="i-carbon-chart-line text-36rpx text-primary" />
+        </view>
+        <view class="flex-1">
+          <text class="text-26rpx text-gray-500 block">日均工时</text>
+          <text class="text-36rpx font-700 text-gray-900">{{ avgDailyWorkload }}h</text>
+        </view>
+        <view class="h-48rpx w-1rpx bg-gray-100" />
+        <view class="flex-1">
+          <text class="text-26rpx text-gray-500 block">工作天数</text>
+          <text class="text-36rpx font-700 text-gray-900">{{ uniqueDates }}<text class="text-24rpx text-gray-400 font-400">天</text></text>
+        </view>
       </view>
 
       <!-- 完成率进度环 -->

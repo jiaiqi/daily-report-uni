@@ -142,3 +142,44 @@ page {
 .fade-in {
   animation: fadeIn 0.3s ease-out;
 }
+
+/* Scale in (for FAB, badges, etc.) */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.scale-in {
+  animation: scaleIn 0.25s ease-out;
+}
+
+/* Slide up (for bottom action bars) */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+/* Tap feedback for interactive elements */
+.active\:opacity-60:active,
+.active\:opacity-70:active {
+  transition: opacity 0.1s ease;
+}
+
+/* Smooth number transitions */
+.stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Active press feedback */
+.active\:scale-98:active {
+  transform: scale(0.98);
+}
+
+/* Safe area bottom for fixed elements */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

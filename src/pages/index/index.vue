@@ -26,6 +26,15 @@ const doingCount = computed(() => tasks.value.filter((t) => t.task_state === '�
 const pendingCount = computed(() => tasks.value.filter((t) => t.task_state === '待接收').length)
 const todayWeekday = computed(() => getWeekDayStr(today))
 
+// 时段问候语
+const greeting = computed(() => {
+  const hour = new Date().getHours()
+  if (hour < 6) return '夜深了'
+  if (hour < 12) return '上午好'
+  if (hour < 14) return '中午好'
+  if (hour < 18) return '下午好'
+  return '晚上好'
+})
 
 async function loadData(pageNo: number = 1) {
   if (!authStore.isLoggedIn) {
@@ -136,12 +145,6 @@ onShow(() => {
             v-if="authStore.isLoggedIn"
             class="flex items-center gap-sm"
           >
-            <text class="text-26rpx text-gray-600">{{ authStore.getCurrentUserName() }}</text>
-            <view
-              class="w-64rpx h-64rpx rounded-full bg-primary-light flex-center"
-            >
-              <view class="i-carbon-user-avatar text-32rpx text-primary" />
-            </view>
             <view
               class="w-56rpx h-56rpx rounded-full flex-center active:opacity-60"
               @tap="handleLogout"
@@ -162,7 +165,10 @@ onShow(() => {
         <!-- banner -->
         <view class="mt-lg bg-gradient-to-br from-primary to-primary-dark rounded-24rpx px-xl py-xl">
           <text class="text-28rpx text-white/80">{{ formatDate(today) }} {{ todayWeekday }}</text>
-          <text class="text-44rpx font-700 text-white mt-sm block">今日概览</text>
+          <view class="flex items-end gap-sm mt-sm">
+            <text class="text-44rpx font-700 text-white">{{ greeting }}</text>
+            <text v-if="authStore.isLoggedIn" class="text-26rpx text-white/60 pb-8rpx">{{ authStore.getCurrentUserName() }}</text>
+          </view>
         </view>
 
         <!-- stat cards -->
@@ -249,8 +255,9 @@ onShow(() => {
         <!-- empty -->
         <empty-state
           v-else
+          icon="i-carbon-calendar"
           title="今日暂无任务记录"
-          action-text="写日报"
+          action-text="开始写日报"
           @action="goWrite"
         />
       </view>
@@ -259,7 +266,7 @@ onShow(() => {
     <!-- FAB - 登录后可见，底部偏上避开 tabbar -->
     <view
       v-if="authStore.isLoggedIn"
-      class="fixed right-lg w-100rpx h-100rpx rounded-full bg-primary shadow-lg flex-center active:opacity-70 transition-opacity z-50"
+      class="fixed right-lg w-100rpx h-100rpx rounded-full bg-primary shadow-lg flex-center active:opacity-70 transition-opacity z-50 scale-in"
       style="bottom: calc(env(safe-area-inset-bottom) + 130rpx)"
       @tap="goWrite"
     >

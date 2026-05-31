@@ -23,7 +23,7 @@ const colorClass = computed(() => {
 
 <template>
   <view
-    class="card flex flex-col items-center active:opacity-70 transition-opacity"
+    class="card flex flex-col items-center active:scale-95 transition-all duration-150"
     :class="compact ? 'px-sm py-md' : 'px-md py-lg'"
   >
     <view :class="[icon, colorClass, compact ? 'text-32rpx' : 'text-40rpx', 'mb-sm']" />

@@ -162,11 +162,24 @@ function onProjectInputBlur() {
     showProjectSuggestions.value = false
   }, 200)
   onBlurSave()
+  showDraftSavingIndicator()
 }
 
 function selectProject(name: string) {
   form.value.project_name = name
   showProjectSuggestions.value = false
+}
+
+// 草稿保存视觉指示
+const draftSaving = ref(false)
+let draftSaveIndicatorTimer: ReturnType<typeof setTimeout> | null = null
+
+function showDraftSavingIndicator() {
+  draftSaving.value = true
+  if (draftSaveIndicatorTimer) clearTimeout(draftSaveIndicatorTimer)
+  draftSaveIndicatorTimer = setTimeout(() => {
+    draftSaving.value = false
+  }, 1500)
 }
 
 function saveProjectHistory(name: string) {
@@ -342,7 +355,7 @@ function goBack() {
           class="input-field"
           placeholder="输入任务名称"
           :maxlength="200"
-          @blur="onBlurSave"
+          @blur="onBlurSave(); showDraftSavingIndicator()"
         />
         <text v-if="errors.task_name" class="text-24rpx text-danger mt-8rpx">{{ errors.task_name }}</text>
       </view>
@@ -410,7 +423,7 @@ function goBack() {
           v-model="form.task_desc"
           class="input-field h-200rpx"
           placeholder="描述今日工作内容..."
-          @blur="onBlurSave"
+          @blur="onBlurSave(); showDraftSavingIndicator()"
         />
       </view>
 
@@ -444,7 +457,7 @@ function goBack() {
             v-model="form.finish_desc"
             class="input-field h-150rpx"
             placeholder="描述完成情况和成果..."
-            @blur="onBlurSave"
+            @blur="onBlurSave(); showDraftSavingIndicator()"
           />
         </view>
       </template>
@@ -456,7 +469,7 @@ function goBack() {
           v-model="form.confirm_user_name"
           class="input-field"
           placeholder="确认人姓名"
-          @blur="onBlurSave"
+          @blur="onBlurSave(); showDraftSavingIndicator()"
         />
       </view>
 
@@ -471,9 +484,10 @@ function goBack() {
           <view v-if="submitting" class="i-carbon-circle-dash animate-spin text-32rpx mr-sm" />
           <text>{{ submitting ? '提交中...' : isEdit ? '更新日报' : '提交日报' }}</text>
         </button>
-        <text v-if="hasDraft && !isEdit" class="text-22rpx text-gray-400 text-center block mt-md">
-          <view class="i-carbon-save text-20rpx mr-4rpx inline-block" />
-          草稿已自动保存
+        <text v-if="hasDraft && !isEdit" class="text-22rpx text-gray-400 text-center block mt-md flex items-center justify-center gap-4rpx">
+          <view v-if="draftSaving" class="w-12rpx h-12rpx rounded-full bg-success animate-pulse" />
+          <view v-else class="i-carbon-save text-20rpx" />
+          <text>{{ draftSaving ? '草稿保存中...' : '草稿已自动保存' }}</text>
         </text>
       </view>
       </view><!-- /page-container-narrow -->

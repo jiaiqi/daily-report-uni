@@ -395,7 +395,7 @@ onHide(() => {
           </view>
 
           <!-- tasks -->
-          <view class="ml-20rpx pl-lg border-l-2rpx border-gray-100">
+          <view class="ml-20rpx pl-lg border-l-2rpx border-primary/20">
             <task-card
               v-for="(task, taskIdx) in group.tasks"
               :key="task.id"
@@ -417,6 +417,7 @@ onHide(() => {
 
         <empty-state
           v-if="tasks.length === 0"
+          icon="i-carbon-document-blank"
           title="暂无日报记录"
         />
 

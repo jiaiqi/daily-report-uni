@@ -13,7 +13,7 @@ const emit = defineEmits<{
 <template>
   <view
     v-if="visible"
-    class="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg safe-area-bottom"
+    class="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg safe-area-bottom slide-up"
   >
     <view class="flex items-center justify-between px-xl py-lg">
       <view class="flex items-center gap-md">

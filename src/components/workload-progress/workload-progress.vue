@@ -17,6 +17,13 @@ const progress = computed(() => {
 })
 
 const barWidth = computed(() => `${Math.min(progress.value.percent, 100)}%`)
+
+const barGradient = computed(() => {
+  const p = progress.value.percent
+  if (p >= 100) return 'linear-gradient(90deg, #0D9488, #10B981)'
+  if (p >= 80) return 'linear-gradient(90deg, #2563EB, #0D9488)'
+  return 'linear-gradient(90deg, #D97706, #F59E0B)'
+})
 </script>
 
 <template>
@@ -33,7 +40,7 @@ const barWidth = computed(() => `${Math.min(progress.value.percent, 100)}%`)
     <view class="w-full h-16rpx rounded-full bg-gray-100 overflow-hidden">
       <view
         class="h-full rounded-full transition-all duration-500"
-        :style="{ width: barWidth, backgroundColor: progress.color }"
+        :style="{ width: barWidth, background: barGradient }"
       />
     </view>
 

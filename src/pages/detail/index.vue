@@ -12,6 +12,7 @@ const authStore = useAuthStore()
 const task = ref<TaskRecord | null>(null)
 const loading = ref(true)
 const statusChanging = ref(false)
+const deleting = ref(false)
 
 const statusConfig: Record<string, { label: string, color: string, bg: string }> = {
   '完成': { label: '完成', color: '#0D9488', bg: 'rgba(13,148,136,0.1)' },
@@ -51,13 +52,14 @@ function goEdit() {
 }
 
 function handleDelete() {
-  if (!task.value) return
+  if (!task.value || deleting.value) return
   uni.showModal({
     title: '确认删除',
     content: `确定要删除「${task.value.task_name}」吗？`,
     confirmColor: '#DC2626',
     success: async (res) => {
       if (res.confirm) {
+        deleting.value = true
         try {
           await deleteDaily(task.value!.id!)
           uni.showToast({ title: '删除成功', icon: 'success' })
@@ -65,6 +67,9 @@ function handleDelete() {
         }
         catch (e: any) {
           handleError(e, '删除失败')
+        }
+        finally {
+          deleting.value = false
         }
       }
     },
@@ -216,7 +221,8 @@ onLoad((query: any) => {
         <!-- actions -->
         <view class="flex gap-md mb-xl">
           <button
-            class="flex-1 h-88rpx flex-center bg-primary text-white rounded-16rpx font-500 text-28rpx"
+            class="flex-1 h-88rpx flex-center bg-primary text-white rounded-16rpx font-500 text-28rpx active:opacity-70 transition-opacity"
+            :disabled="deleting"
             @tap="goEdit"
           >
             <view class="i-carbon-edit text-28rpx mr-sm" />
@@ -224,10 +230,13 @@ onLoad((query: any) => {
           </button>
           <button
             class="flex-1 h-88rpx flex-center bg-white text-danger border border-danger rounded-16rpx font-500 text-28rpx"
+            :disabled="deleting"
+            :class="deleting ? 'opacity-60' : 'active:opacity-70'"
             @tap="handleDelete"
           >
-            <view class="i-carbon-trash-can text-28rpx mr-sm" />
-            删除
+            <view v-if="deleting" class="i-carbon-circle-dash animate-spin text-28rpx mr-sm" />
+            <view v-else class="i-carbon-trash-can text-28rpx mr-sm" />
+            {{ deleting ? '删除中...' : '删除' }}
           </button>
         </view>
       </template>

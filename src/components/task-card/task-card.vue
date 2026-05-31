@@ -64,7 +64,7 @@ const taskTypeIcon = computed(() => {
 
 <template>
   <view
-    class="bg-white rounded-16rpx px-lg py-lg mb-md border border-gray-100 shadow-sm active:opacity-70 transition-opacity"
+    class="bg-white rounded-16rpx px-lg py-lg mb-md border border-gray-100 shadow-sm active:scale-98 transition-all duration-150"
     :class="{ 'border-primary bg-primary/5': selectable && selected }"
     @tap="selectable ? onCheckboxTap() : emit('click', task)"
   >
