@@ -186,7 +186,7 @@ onShow(() => {
             variant="warning"
           />
           <stat-card
-            icon="i-carbon-pending"
+            icon="i-carbon-time"
             :value="pendingCount"
             label="待接收"
             variant="warning"
@@ -252,8 +252,9 @@ onShow(() => {
       </view>
     </z-paging>
 
-    <!-- FAB - 底部偏上避开 tabbar -->
+    <!-- FAB - 登录后可见，底部偏上避开 tabbar -->
     <view
+      v-if="authStore.isLoggedIn"
       class="fixed right-lg w-100rpx h-100rpx rounded-full bg-primary shadow-lg flex-center active:opacity-70 transition-opacity z-50"
       style="bottom: calc(env(safe-area-inset-bottom) + 130rpx)"
       @tap="goWrite"

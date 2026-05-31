@@ -167,9 +167,27 @@ onLoad((query: any) => {
             <text class="text-26rpx text-gray-500 w-160rpx">计划工时</text>
             <text class="text-26rpx text-gray-900 flex-1">{{ task.plan_workload }}h</text>
           </view>
-          <view v-if="task.actual_workload" class="flex items-center py-md border-b border-gray-50">
-            <text class="text-26rpx text-gray-500 w-160rpx">实际工时</text>
-            <text class="text-26rpx text-gray-900 flex-1">{{ task.actual_workload }}h</text>
+          <view v-if="task.actual_workload" class="py-md border-b border-gray-50">
+            <view class="flex items-center mb-sm">
+              <text class="text-26rpx text-gray-500 w-160rpx">实际工时</text>
+              <text class="text-26rpx font-500 flex-1" :style="{ color: task.actual_workload > task.plan_workload ? '#DC2626' : task.actual_workload >= task.plan_workload ? '#0D9488' : '#D97706' }">
+                {{ task.actual_workload }}h
+                <text v-if="task.actual_workload > task.plan_workload" class="text-22rpx text-danger ml-xs">超标 +{{ (task.actual_workload - task.plan_workload).toFixed(1) }}h</text>
+                <text v-else-if="task.actual_workload === task.plan_workload" class="text-22rpx text-success ml-xs">准时</text>
+              </text>
+            </view>
+            <!-- 工时对比进度条 -->
+            <view class="ml-160rpx">
+              <view class="h-12rpx bg-gray-100 rounded-full overflow-hidden">
+                <view
+                  class="h-full rounded-full transition-all"
+                  :style="{
+                    width: Math.min((task.actual_workload / Math.max(task.plan_workload, 0.5)) * 100, 100) + '%',
+                    backgroundColor: task.actual_workload > task.plan_workload ? '#DC2626' : task.actual_workload >= task.plan_workload ? '#0D9488' : '#D97706'
+                  }"
+                />
+              </view>
+            </view>
           </view>
           <view class="flex items-center py-md border-b border-gray-50">
             <text class="text-26rpx text-gray-500 w-160rpx">执行人</text>
@@ -182,15 +200,17 @@ onLoad((query: any) => {
         </view>
 
         <!-- P0-2: task description with sanitizeHtml + rich-text -->
-        <view v-if="task.task_desc" class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
+        <view class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
           <text class="text-30rpx font-600 text-gray-900 block mb-lg">任务描述</text>
-          <rich-text :nodes="safeTaskDesc" class="text-26rpx text-gray-700 leading-relaxed" />
+          <rich-text v-if="task.task_desc" :nodes="safeTaskDesc" class="text-26rpx text-gray-700 leading-relaxed" />
+          <text v-else class="text-26rpx text-gray-400 italic">暂无描述</text>
         </view>
 
         <!-- P0-2: finish description with sanitizeHtml + rich-text -->
-        <view v-if="task.finish_desc" class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
+        <view v-if="task.task_state === '完成'" class="bg-white rounded-16rpx px-xl py-lg mb-lg shadow-sm border border-gray-100">
           <text class="text-30rpx font-600 text-gray-900 block mb-lg">完成描述</text>
-          <rich-text :nodes="safeFinishDesc" class="text-26rpx text-gray-700 leading-relaxed" />
+          <rich-text v-if="task.finish_desc" :nodes="safeFinishDesc" class="text-26rpx text-gray-700 leading-relaxed" />
+          <text v-else class="text-26rpx text-gray-400 italic">暂无完成描述</text>
         </view>
 
         <!-- actions -->

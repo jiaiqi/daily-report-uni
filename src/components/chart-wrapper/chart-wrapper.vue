@@ -213,16 +213,16 @@ const lineItems = computed(() => {
 
         <!-- Line fallback：数据点柱状 + 数值 -->
         <template v-else-if="type === 'line'">
-          <view class="flex items-end gap-xs" style="min-height: 200rpx;">
+          <view class="flex items-end gap-xs" style="height: 200rpx;">
             <view
               v-for="(item, idx) in lineItems"
               :key="idx"
-              class="flex-1 flex flex-col items-center"
+              class="flex-1 flex flex-col items-center justify-end"
             >
               <text class="text-20rpx text-gray-500 mb-4rpx">{{ item.value }}</text>
               <view
                 class="w-full rounded-t-4rpx bg-primary/70"
-                :style="{ height: item.height + '%' }"
+                :style="{ height: Math.max(item.height, 4) + '%' }"
               />
             </view>
           </view>

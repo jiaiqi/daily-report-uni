@@ -4,7 +4,7 @@ import { useAuthStore } from '@/store/auth'
 import { deleteDaily, queryDailyList, updateDaily } from '@/api/daily'
 import { DATE_FILTERS } from '@/utils/constants'
 import { handleError } from '@/utils/errorHandler'
-import { formatDate, getTodayStr } from '@/utils/helpers'
+import { formatDate, getTodayStr, getWeekDayStr } from '@/utils/helpers'
 import type { TaskRecord } from '@/api/types'
 
 const authStore = useAuthStore()
@@ -385,6 +385,7 @@ onHide(() => {
               >
                 今天
               </text>
+              <text v-else class="text-22rpx text-gray-400">{{ getWeekDayStr(group.date) }}</text>
             </view>
             <!-- group stats -->
             <view class="flex items-center gap-xs">
