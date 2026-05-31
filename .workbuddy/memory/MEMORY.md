@@ -19,3 +19,19 @@
 - login-dialog 和 login 页面有 LoginResponse 类型不兼容问题（原有）
 - tabbar/types.ts 引用不存在的 @/api/types/login（原有）
 - uni 全局变量在 vue-tsc 中报类型错误（需 @dcloudio/uni-types）
+
+## 迭代打磨里程碑
+- 第1-5轮: 核心功能+QA修复 (24次commit)
+- 第6-9轮: 交互增强+视觉打磨+细节优化 (9次commit)
+- 第10-14轮: 体验优化+交互逻辑+视觉细节+可访问性+健壮性 (5次commit)
+- 累计68次commit，14轮迭代，构建零警告
+- 关键踩坑: uno.config.ts safelist中残留不存在的图标名会导致构建警告
+
+## 微交互动画库
+- scale-in: 缩放入场(0.25s)
+- slide-up: 上滑入场(0.3s)
+- active:scale-98/95/90: 按压缩放
+- fade-in: 淡入+上滑(0.3s, 带stagger delay)
+- emptyFloat: 空状态浮动(3s)
+- animate-pulse: 呼吸闪烁(1.5s)
+- focus-within: 输入框聚焦父容器高亮
