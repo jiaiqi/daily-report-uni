@@ -13,31 +13,29 @@ const props = withDefaults(defineProps<{
   loading: false,
 })
 
-/** 是否有 uCharts 组件可用 */
-const chartAvailable = ref(false)
-const chartChecked = ref(false)
-
-/** 检测 qiun-data-charts 组件是否已安装 */
-onMounted(() => {
-  // 延迟检测，确保组件注册完成
-  setTimeout(() => {
-    try {
-      // uni-app 中通过 getCurrentPages 检测不靠谱，直接尝试渲染
-      // 如果组件未注册，v-if 会自动隐藏，chartAvailable 设为 true 尝试渲染
-      chartAvailable.value = true
-      chartChecked.value = true
-    }
-    catch {
-      chartAvailable.value = false
-      chartChecked.value = true
-    }
-  }, 100)
-})
+/** 是否使用 qiun-data-charts 渲染（默认 true，尝试渲染） */
+const chartAvailable = ref(true)
+/** 图表是否成功渲染完成 */
+const chartRendered = ref(false)
 
 /** 捕获组件不存在错误 */
 function onChartError() {
   chartAvailable.value = false
 }
+
+/** 图表渲染成功 */
+function onChartComplete() {
+  chartRendered.value = true
+}
+
+/** 超时检测：2秒后如果图表未成功渲染，切换到 fallback */
+onMounted(() => {
+  setTimeout(() => {
+    if (!chartRendered.value && chartAvailable.value) {
+      chartAvailable.value = false
+    }
+  }, 2000)
+})
 
 /** uCharts 需要的格式 */
 const uChartsData = computed(() => {
@@ -162,6 +160,7 @@ const lineItems = computed(() => {
         :chart-data="uChartsData"
         :opts="chartOpts"
         :style="{ height: height + 'rpx' }"
+        @complete="onChartComplete"
         @error="onChartError"
       />
 
